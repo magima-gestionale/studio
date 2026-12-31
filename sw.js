@@ -1,6 +1,6 @@
 // Studio: funziona anche senza internet. La pagina e le icone stanno nella cache del telefono;
 // quando c'e' una versione nuova (cambia il nome della cache) si prende alla prossima apertura.
-const CACHE = "studio-43827d1b63b8";
+const CACHE = "studio-4199a7b585fe";
 const FILE = ["./", "index.html", "manifest.webmanifest", "icone/icona-180.png", "icone/icona-192.png", "icone/icona-512.png", "icone/icona-maschera-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });

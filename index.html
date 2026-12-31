@@ -1536,7 +1536,7 @@ function tastoCalc(v){
 function calcolaTesto(t){ const amb = {ans:CALC.ans || 0}; return valuta(analizza(t, ["ans"]), amb, CALC.gradi); }
 function anteprimaCalc(){
   const c = document.getElementById("calcIn"), r = document.getElementById("calcRis"); if(!c || !r) return;
-  if(!c.value.trim()){ r.textContent = ""; r.className = "calcRis"; return; }
+  if(!c.value.trim()){ const u = CALC.storia[CALC.storia.length - 1]; r.textContent = u ? "= " + u.r : ""; r.className = "calcRis"; return; }   /* resta il risultato dell'ultimo calcolo */
   try{ const v = calcolaTesto(c.value); r.textContent = "= " + numero(v); r.className = "calcRis tenue"; }catch(e){ r.textContent = ""; }
 }
 function ugualeCalc(){
@@ -1544,7 +1544,7 @@ function ugualeCalc(){
   try{ const v = calcolaTesto(c.value); const s = numero(v);
     r.textContent = "= " + s; r.className = "calcRis";
     if(isFinite(v)){ CALC.ans = v; CALC.storia.push({e:c.value, r:s}); CALC.storia = CALC.storia.slice(-30); CALC.ultimo = ""; salvaCalc();
-      setTimeout(() => { render(); const r2 = document.getElementById("calcRis"); if(r2){ r2.textContent = "= " + s; r2.className = "calcRis"; } }, 0); }
+      setTimeout(render, 0); }
   }catch(e){ r.textContent = e.message; r.className = "calcRis errore"; }
 }
 function riusaCalc(i){ const z = CALC.storia[i]; if(!z) return; CALC.ultimo = z.e; render(); anteprimaCalc(); }
