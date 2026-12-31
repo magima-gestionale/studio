@@ -174,6 +174,12 @@ textarea{min-height:70px}
 .barraLez .segmenti button{padding:8px 9px;font-size:13.5px;white-space:nowrap}
 .barraLez .tasto{white-space:nowrap}
 @media (max-width:380px){.barraLez .segmenti button{padding:8px 7px;font-size:13px}.barraLez .tasto.piccolo{padding:9px 10px}}
+/* (1.3) file e registrazioni */
+.tastiFile{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.tastiFile .tasto{margin:0;cursor:pointer}
+.tasto.rec{background:#F8E5E3 !important;color:var(--rosso) !important;border-color:var(--rosso) !important}
+.fileRiga{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--riga)}
+.fileRiga .link:first-child{flex:1 1 160px;text-align:left;word-break:break-word}
 
 </style>
 </head>
@@ -677,7 +683,7 @@ function lezioniHtml(p, s){
 function rigaLezione(x, conMateria){
   const r = ripassoDi(x), o = oggiIso(), cls = !r.fine && r.prossimo < o ? " ritardo" : "";
   const info = [x.appunti ? String(x.appunti).replace(/\s+/g, " ").slice(0, 90) + (String(x.appunti).length > 90 ? "…" : "") : "senza appunti",
-    (x.foto || []).length ? (x.foto.length === 1 ? "1 foto" : x.foto.length + " foto") : "", x.capito === "poco" ? "capito poco" : ""].filter(Boolean).join(" · ");
+    (x.foto || []).length ? (x.foto.length === 1 ? "1 foto" : x.foto.length + " foto") : "", (x.file || []).length ? (x.file.length === 1 ? "1 file" : x.file.length + " file") : "", x.capito === "poco" ? "capito poco" : ""].filter(Boolean).join(" · ");
   return '<div class="riga lezione' + cls + '"><button class="tondo" type="button" onclick="ripassa(' + esc(JSON.stringify(x.id)) + ')" aria-label="Ripassa ' + esc(x.argomento) + '" title="Ripassa">' + ico("ripassa") + '</button>' +
     '<button class="cosa" type="button" onclick="apriLezione(' + esc(JSON.stringify(x.id)) + ')">' + (conMateria !== false ? '<span class="materia" style="background:' + colore(x.materia) + '">' + esc(x.materia || "Altro") + '</span>' : '') +
     '<span class="titolo">' + esc(x.argomento || "Lezione") + '</span><span class="nota">' + esc(info) + '</span></button>' +
@@ -703,18 +709,25 @@ function apriLezione(id){
       [["bene", "Bene"], ["meta", "Così così"], ["poco", "Poco"]].map(([k, t]) => '<label><input type="radio" name="lCap" value="' + k + '"' + (v.capito === k ? ' checked' : '') + '><span>' + t + '</span></label>').join("") + '</div>' +
     '<p class="etichetta">Foto della lavagna, del quaderno, del libro</p><div class="fotoRiga" id="lFoto">' + (v.foto || []).map(f => fotoMiniHtml(f)).join("") +
       '<label class="fotoAggiungi" aria-label="Aggiungi una foto">+<input type="file" accept="image/*" capture="environment" multiple hidden onchange="aggiungiFoto(this)"></label></div>' +
-    '<p class="piccolo">Le foto restano su questo telefono; a MAGIMA vanno gli appunti scritti.</p>' +
+    '<p class="etichetta">File e registrazioni</p><div id="lFile">' + (v.file || []).map(fileRigaHtml).join("") + '</div>' +
+    '<div class="tastiFile"><label class="tasto chiaro piccolo">Aggiungi file<input type="file" multiple hidden onchange="aggiungiFile(this)"></label>' +
+      '<button type="button" class="tasto chiaro piccolo" id="lReg" onclick="registra(this)">● Registra</button>' +
+      '<label class="tasto chiaro piccolo">Testo da un file<input type="file" accept=".txt,.md,.docx,text/plain" hidden onchange="testoDaFile(this)"></label></div>' +
+    '<p class="piccolo">Per dettare gli appunti usa il microfono della tastiera. Foto, file e registrazioni restano su questo ' + (/Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'telefono' : 'computer') + '; a MAGIMA vanno gli appunti scritti e i nomi dei file.</p>' +
     '<label class="riga fattoRiga"><span class="spunta"><input id="lFatto" type="checkbox"><i></i></span> Nel piano: segna l’argomento come fatto</label>',
     [...(x ? [{t:"Togli", chiaro:true, rosso:true, fai:() => { if(!confirm("Tolgo la lezione «" + (x.argomento || "Lezione") + "»?")) return false; const prima = istantanea();
       l.splice(l.indexOf(x), 1); s.lezioniTolte.push({id:x.id, il:Date.now()}); (x.foto || []).forEach(fotoTogli); salva(); render(); avviso("Lezione tolta", prima); }}] : []),
      {t:"Salva", fai:f => {
       const arg = f.querySelector("#lArg").value.trim(), mat = f.querySelector("#lMat").value.trim();
-      if(!arg && !f.querySelector("#lApp").value.trim()) return "Scrivi l’argomento o gli appunti.";
+      if(regOra) return "Prima ferma la registrazione.";
+      if(!arg && !f.querySelector("#lApp").value.trim() && !f.querySelector("#lFile [data-file]")) return "Scrivi l’argomento o gli appunti.";
       const prima = istantanea(), y = x || {id:nuovoId(), foto:[]};
       y.data = f.querySelector("#lData").value || oggiIso(); y.materia = mat || "Altro"; y.argomento = arg || "Lezione";
       y.appunti = f.querySelector("#lApp").value.trim(); y.domande = f.querySelector("#lDom").value.trim();
       const c = f.querySelector('input[name="lCap"]:checked'); y.capito = c ? c.value : "";
       y.foto = [...f.querySelectorAll("#lFoto [data-foto]")].map(e => e.dataset.foto);
+      y.file = [...f.querySelectorAll("#lFile [data-file]")].map(e => ({id:e.dataset.file, nome:e.dataset.nome, tipo:e.dataset.tipo, byte:+e.dataset.byte || 0, durata:+e.dataset.durata || 0}));
+      if(!y.file.length) delete y.file;
       if(!x) y.ripasso = {passo:0, prossimo:piuGiorni(y.data, 1), storia:[]};
       /* l'argomento del piano con lo stesso nome */
       const nelPiano = s.argomenti.find(a => String(a.titolo).toLowerCase() === arg.toLowerCase() && (!mat || String(a.materia).toLowerCase() === mat.toLowerCase()));
@@ -764,7 +777,7 @@ function vediFoto(b){
 }
 /* all'avvio: via le foto che nessuna lezione usa (scattate e poi non salvate, o di lezioni tolte) */
 async function pulisciFoto(){
-  try{ const usate = new Set(); D.persone.forEach(p => ((p.studio || {}).lezioni || []).forEach(x => (x.foto || []).forEach(f => usate.add(f))));
+  try{ const usate = new Set(); D.persone.forEach(p => ((p.studio || {}).lezioni || []).forEach(x => { (x.foto || []).forEach(f => usate.add(f)); (x.file || []).forEach(f => usate.add(f.id)); }));
     const chiavi = await fotoFai("readonly", st => st.getAllKeys()); /* solo quelle di piu' di un giorno fa: una foto appena scattata puo' essere in una lezione non ancora salvata */
     (chiavi || []).filter(k => !usate.has(k) && !fotoNuove.includes(k) && Date.now() - Number(String(k).slice(1)) / 10 > 86400000).forEach(fotoTogli); }catch(e){}
 }
@@ -799,7 +812,7 @@ function ripassa(id){
     '<p class="passo"><b>2.</b> Poi controlla sugli appunti e completa quello che mancava.</p>' +
     '<button class="tasto chiaro largo" type="button" onclick="this.nextElementSibling.hidden=false;this.remove();riempiFoto()">Mostra gli appunti</button>' +
     '<div class="appunti" hidden>' + (x.appunti ? '<p>' + esc(x.appunti).replace(/\n/g, "<br>") + '</p>' : '<p class="piccolo">Nessun appunto scritto.</p>') +
-      ((x.foto || []).length ? '<div class="fotoRiga">' + x.foto.map(f => fotoMiniHtml(f)).join("") + '</div>' : '') + '<p class="piccolo">Dove approfondire: ' + collegamenti(x.argomento, x.materia, s) + '</p></div>' +
+      ((x.foto || []).length ? '<div class="fotoRiga">' + x.foto.map(f => fotoMiniHtml(f)).join("") + '</div>' : '') + ((x.file || []).length ? '<div>' + x.file.map(z => fileRigaHtml(z, true)).join("") + '</div>' : '') + '<p class="piccolo">Dove approfondire: ' + collegamenti(x.argomento, x.materia, s) + '</p></div>' +
     '<p class="passo"><b>3.</b> Com’è andata?</p>',
     [{t:"Non ricordavo", chiaro:true, fai:() => esitoRipasso(x, "no")}, {t:"A metà", chiaro:true, fai:() => esitoRipasso(x, "meta")}, {t:"Ricordavo bene", fai:() => esitoRipasso(x, "bene")}]);
 }
@@ -908,9 +921,109 @@ function fondiLezioni(mio, loro){
   (mio.lezioni || []).forEach(x => per.set(String(x.id), x));
   (loro.lezioni || []).forEach(y => { const k = String(y.id), x = per.get(k);
     if(!x){ per.set(k, y); nuove++; }
-    else if((+y.mod || 0) > (+x.mod || 0)) per.set(k, Object.assign({}, y, {foto:(x.foto || []).concat((y.foto || []).filter(f => !(x.foto || []).includes(f)))})); });
+    else if((+y.mod || 0) > (+x.mod || 0)){ const z = Object.assign({}, y, {foto:(x.foto || []).concat((y.foto || []).filter(f => !(x.foto || []).includes(f)))});
+      const fi = (x.file || []).concat((y.file || []).filter(f => !(x.file || []).some(g => g.id === f.id))); if(fi.length) z.file = fi; per.set(k, z); } });
   const lezioni = [...per.values()].filter(x => !(tolte.has(String(x.id)) && tolte.get(String(x.id)) >= (+x.mod || 0)));
   return {lezioni:lezioni, lezioniTolte:[...tolte.entries()].map(([id, il]) => ({id:isNaN(+id) ? id : +id, il:il})).slice(-500), nuove:nuove};
+}
+
+/* ---------- (1.3) file, registrazioni, testo da un file ----------
+   Marco: «permetti di farlo anche al computer... inserendo gli appunti manualmente, con file, con registrazioni».
+   I file e le registrazioni stanno nello stesso cassetto delle foto (IndexedDB), con nome, tipo e peso nella lezione. */
+function pesoTesto(b){ b = +b || 0; return b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
+function durataTesto(s){ s = Math.round(+s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + ss : m + ":" + ss; }
+function fileRigaHtml(z, soloVedere){
+  const audio = /^audio\//.test(z.tipo || "");
+  return '<div class="fileRiga" data-file="' + esc(z.id) + '" data-nome="' + esc(z.nome) + '" data-tipo="' + esc(z.tipo || "") + '" data-byte="' + (+z.byte || 0) + '" data-durata="' + (+z.durata || 0) + '">' +
+    '<button type="button" class="link" onclick="apriFile(this.parentNode)">' + (audio ? '▶ ' : '') + esc(z.nome) + '</button>' +
+    '<span class="piccolo">' + esc([audio && z.durata ? durataTesto(z.durata) : "", pesoTesto(z.byte)].filter(Boolean).join(" · ")) + '</span>' +
+    (soloVedere ? '' : '<button type="button" class="link rosso" onclick="togliFileRiga(this.parentNode)">togli</button>') + '</div>';
+}
+async function aggiungiFile(inp){
+  const files = [...(inp.files || [])]; inp.value = "";
+  for(const f of files){
+    if(f.size > 200 * 1048576){ avviso("«" + f.name + "» è troppo grande (oltre 200 MB)"); continue; }
+    try{ const id = "f" + nuovoId(); await fotoMetti(id, f); fotoNuove.push(id);
+      const el = document.getElementById("lFile"); if(el) el.insertAdjacentHTML("beforeend", fileRigaHtml({id:id, nome:f.name, tipo:f.type, byte:f.size})); }
+    catch(e){ avviso("«" + f.name + "» non si salva: forse lo spazio è finito"); }
+  }
+}
+async function apriFile(el){
+  const b = await fotoPrendi(el.dataset.file).catch(() => null);
+  if(!b) return avviso("Il file non c’è su questo apparecchio: è stato messo da un altro telefono o computer");
+  const u = URL.createObjectURL(b), tipo = el.dataset.tipo || b.type || "";
+  if(/^audio\//.test(tipo) || /^video\//.test(tipo)){
+    const v = document.createElement("div"); v.className = "fotoGrande";
+    v.innerHTML = '<p style="color:#fff;margin:0 0 12px">' + esc(el.dataset.nome) + '</p>' + (/^video/.test(tipo) ? '<video controls autoplay style="max-width:100%;max-height:70vh"></video>' : '<audio controls autoplay style="width:100%;max-width:420px"></audio>') +
+      '<div class="tasti"><button class="tasto" type="button">Chiudi</button></div>';
+    v.querySelector("audio,video").src = u; document.body.appendChild(v);
+    v.querySelector("button").onclick = () => { v.remove(); URL.revokeObjectURL(u); };
+    return;
+  }
+  const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener";
+  if(!/^image\/|pdf|^text\//.test(tipo)) a.download = el.dataset.nome || "file";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+function togliFileRiga(el){ const id = el.dataset.file; el.remove(); if(fotoNuove.includes(id)) fotoTogli(id); }
+
+let regOra = null;
+async function registra(b){
+  if(regOra){ regOra.r.stop(); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder)
+    return avviso("Qui non si registra dall’app: usa il registratore e poi «Aggiungi file»");
+  let st; try{ st = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ return avviso("Il microfono non è permesso: consentilo nelle impostazioni del browser"); }
+  const tipo = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+  let r; try{ r = new MediaRecorder(st, tipo ? {mimeType:tipo, audioBitsPerSecond:32000} : {}); }catch(e){ r = new MediaRecorder(st); }
+  const pezzi = [], inizio = Date.now(); let blocco = null;
+  try{ if(navigator.wakeLock) blocco = await navigator.wakeLock.request("screen"); }catch(e){}
+  r.ondataavailable = e => { if(e.data && e.data.size) pezzi.push(e.data); };
+  r.onstop = async () => {
+    st.getTracks().forEach(t => t.stop()); clearInterval(regOra && regOra.t); regOra = null; try{ if(blocco) blocco.release(); }catch(e){}
+    b.textContent = "● Registra"; b.classList.remove("rec");
+    const tipoB = (r.mimeType || tipo || "audio/webm").split(";")[0], blob = new Blob(pezzi, {type:tipoB});
+    if(!blob.size) return avviso("La registrazione è vuota");
+    const id = "f" + nuovoId(), d = new Date(), due = n => String(n).padStart(2, "0");
+    const nome = "Registrazione " + due(d.getDate()) + "-" + due(d.getMonth() + 1) + " " + due(d.getHours()) + "." + due(d.getMinutes()) + (/mp4/.test(tipoB) ? ".m4a" : /ogg/.test(tipoB) ? ".ogg" : ".webm");
+    try{ await fotoMetti(id, blob); fotoNuove.push(id); }catch(e){ return avviso("La registrazione non si salva: forse lo spazio è finito"); }
+    const el = document.getElementById("lFile");
+    if(el) el.insertAdjacentHTML("beforeend", fileRigaHtml({id:id, nome:nome, tipo:tipoB, byte:blob.size, durata:Math.round((Date.now() - inizio) / 1000)}));
+    avviso("Registrazione pronta: ricordati di salvare la lezione");
+  };
+  r.start(1000);
+  regOra = {r:r, t:setInterval(() => { b.textContent = "■ Ferma " + durataTesto((Date.now() - inizio) / 1000); }, 1000)};
+  b.classList.add("rec"); b.textContent = "■ Ferma 0:00";
+}
+/* il testo di un file messo in fondo agli appunti: .txt, .md, .docx (il Word e' uno zip: si apre senza librerie) */
+async function testoDaFile(inp){
+  const f = inp.files && inp.files[0]; inp.value = ""; if(!f) return;
+  let t = "";
+  try{ t = /\.docx$/i.test(f.name) ? await testoDelWord(f) : await f.text(); }catch(e){ return avviso("Da «" + f.name + "» non riesco a prendere il testo"); }
+  t = String(t).replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  if(!t) return avviso("«" + f.name + "» non ha testo da prendere");
+  const a = document.getElementById("lApp"); if(!a) return;
+  a.value = (a.value.trim() ? a.value.trim() + "\n\n" : "") + t; a.scrollTop = a.scrollHeight;
+  avviso("Testo di «" + f.name + "» aggiunto agli appunti");
+}
+async function testoDelWord(f){
+  const u8 = new Uint8Array(await f.arrayBuffer()), dv = new DataView(u8.buffer);
+  let fine = -1; for(let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if(dv.getUint32(i, true) === 0x06054b50){ fine = i; break; }
+  if(fine < 0) throw new Error("zip");
+  let q = dv.getUint32(fine + 16, true); const n = dv.getUint16(fine + 10, true);
+  for(let k = 0; k < n; k++){
+    if(dv.getUint32(q, true) !== 0x02014b50) break;
+    const metodo = dv.getUint16(q + 10, true), compresso = dv.getUint32(q + 20, true), lN = dv.getUint16(q + 28, true), lE = dv.getUint16(q + 30, true), lC = dv.getUint16(q + 32, true), loc = dv.getUint32(q + 42, true);
+    const nome = new TextDecoder().decode(u8.subarray(q + 46, q + 46 + lN));
+    if(nome === "word/document.xml"){
+      const ini = loc + 30 + dv.getUint16(loc + 26, true) + dv.getUint16(loc + 28, true), dati = u8.subarray(ini, ini + compresso);
+      const chiari = metodo === 0 ? dati : new Uint8Array(await new Response(new Blob([dati]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+      const doc = new DOMParser().parseFromString(new TextDecoder("utf-8").decode(chiari), "application/xml");
+      const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+      return [...doc.getElementsByTagNameNS(W, "p")].map(p => [...p.getElementsByTagNameNS(W, "*")].map(x => x.localName === "t" ? x.textContent : x.localName === "tab" ? "\t" : "").join("").trim()).filter(Boolean).join("\n");
+    }
+    q += 46 + lN + lE + lC;
+  }
+  throw new Error("word");
 }
 
 /* ==========================================================================
@@ -923,7 +1036,7 @@ function fondiLezioni(mio, loro){
    Il catalogo degli argomenti (catalogo.js) e' lo stesso di MAGIMA.
    ========================================================================== */
 const CHIAVE = "magima-studio-v1";
-const VERSIONE_APP = "1.2 · 31/12/2026";
+const VERSIONE_APP = "1.3 · 31/12/2026";
 const GRADI = [{k:"primaria", et:"Scuola primaria (elementare)", classi:5}, {k:"media", et:"Scuola media", classi:3},
   {k:"superiore", et:"Scuola superiore", classi:5}, {k:"universita", et:"Università", classi:6}];
 const UNI = s => !!s && s.grado === "universita";
@@ -1294,7 +1407,7 @@ function foglio(titolo, corpo, tasti){
   f.onsubmit = e => { e.preventDefault(); };
   setTimeout(() => { v.classList.add("aperto"); const c = f.querySelector("input:not([type=radio]):not([type=checkbox]),textarea"); if(c && !c.value) c.focus(); }, 10);
 }
-function chiudiFoglio(){ const v = document.getElementById("velo"); if(v) v.remove(); }
+function chiudiFoglio(){ if(typeof regOra !== "undefined" && regOra){ avviso("Prima ferma la registrazione"); throw new Error("registrazione in corso"); } const v = document.getElementById("velo"); if(v) v.remove(); }
 let timerAvviso = null;
 function avviso(t, prima){
   const vecchio = document.querySelector(".avviso"); if(vecchio) vecchio.remove(); clearTimeout(timerAvviso);
