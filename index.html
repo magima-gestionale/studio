@@ -345,7 +345,8 @@ function argomentiDelCatalogo(grado, classe, indirizzo){
 
 /* L'UNIVERSITA' (31/12/2026). Marco: «nell'app Studio aggiungi anche l'universita'». Per l'universita' non c'e' un
    programma nazionale: qui ci sono gli esami tipici dei corsi di laurea piu' diffusi, anno per anno, con gli argomenti
-   principali di ogni esame, presi dai piani di studio piu' comuni (triennali e i primi tre anni dei cicli unici).
+   principali di ogni esame, presi dai piani di studio piu' comuni (Ingegneria aerospaziale: gli esami del Politecnico di Torino,
+   orientamento generalista, dalla pagina del piano di studi del corso; gli argomenti sono quelli tipici di ogni esame) (triennali e i primi tre anni dei cicli unici).
    Sono PROPOSTE: ogni ateneo ha il suo piano di studi, e quello vero si scrive a mano con «+ Argomento».
    Nello studio della persona il corso di laurea sta in «indirizzo» (come l'indirizzo della superiore), la classe e'
    l'anno di corso (1-6). Lo stesso blocco sta nell'app (catalogo.js) e in MAGIMA (ufficio.js). */
@@ -415,6 +416,30 @@ const CORSI_UNI_STUDIO = {
   "Gestione aziendale e controllo":"Contabilità analitica; Il budget; Gli scostamenti; La valutazione degli investimenti",
   "Sistemi informativi aziendali":"I processi aziendali; Gli ERP; Le basi di dati; Business intelligence",
   "Prova finale":"L'argomento e il relatore; Il tirocinio in azienda; Scrivere la tesi; La presentazione"}},
+"Ingegneria aerospaziale":{
+ 1:{"Analisi matematica I":"Numeri reali e complessi; Successioni e limiti; Funzioni continue; Derivate e studio di funzione; Integrali; Serie e sviluppi di Taylor",
+  "Chimica":"La struttura dell'atomo e la tavola periodica; I legami chimici; Gli stati della materia; Le reazioni e la stechiometria; Equilibrio chimico, acidi e basi; L'elettrochimica e la corrosione",
+  "Informatica":"Algoritmi e diagrammi di flusso; Il linguaggio Python; Variabili, condizioni e cicli; Funzioni; Liste, dizionari e file; Problemi di calcolo",
+  "Lingua inglese I livello":"Grammatica di base e intermedia; Leggere un testo tecnico; Ascolto e comprensione; Il test di livello",
+  "Algebra lineare e geometria":"Vettori e matrici; Sistemi lineari; Spazi vettoriali; Applicazioni lineari; Autovalori e diagonalizzazione; Rette, piani e coniche",
+  "Disegno tecnico industriale":"Le norme del disegno tecnico; Le proiezioni ortogonali; Sezioni e quotatura; Tolleranze e rugosità; Collegamenti filettati e saldati; Il disegno al CAD",
+  "Fisica I":"Cinematica del punto; Dinamica e leggi di Newton; Lavoro ed energia; Quantità di moto e urti; Il corpo rigido; La termodinamica"},
+ 2:{"Analisi matematica II":"Funzioni di più variabili; Derivate parziali, massimi e minimi; Integrali doppi e tripli; Integrali di linea e di superficie; Equazioni differenziali",
+  "Economia e organizzazione d'impresa / Legislazione aeronautica":"L'impresa e i costi; Il bilancio e la valutazione degli investimenti; L'organizzazione; Le norme dell'aviazione (EASA, ENAC); Fattori umani e sicurezza del volo",
+  "Fisica II":"Il campo elettrico; Il potenziale e i condensatori; La corrente elettrica; Il campo magnetico; L'induzione; Le onde elettromagnetiche",
+  "Fondamenti di elettrotecnica ed elettronica":"Le leggi di Kirchhoff; I circuiti in corrente continua e alternata; La potenza; Le macchine elettriche; Diodi e transistor; L'elettronica digitale",
+  "Fondamenti di meccanica strutturale":"Le forze e l'equilibrio; Travi e vincoli; Le sollecitazioni; Tensioni e deformazioni; La flessione e la torsione; L'instabilità",
+  "Meccanica delle macchine":"La cinematica dei meccanismi; La dinamica delle macchine; Gli ingranaggi e le trasmissioni; Le vibrazioni; Attrito e lubrificazione",
+  "Termofluidodinamica":"Il primo e il secondo principio; I cicli termodinamici; La statica dei fluidi; Le equazioni del moto dei fluidi; Lo strato limite; La trasmissione del calore",
+  "Crediti liberi «Grandi Sfide Globali»":"Scegliere l'insegnamento dal catalogo; Le lezioni; La prova finale dell'insegnamento"},
+ 3:{"Aerodinamica":"I profili alari; La portanza e la resistenza; L'ala finita; Il flusso comprimibile; Le prove in galleria del vento",
+  "Costruzioni aeronautiche":"I carichi sul velivolo; Le strutture a guscio; Travi a parete sottile; I materiali compositi; Fatica e tolleranza al danno",
+  "Fondamenti di macchine e propulsione":"I cicli delle turbine a gas; Compressori e turbine; Il turboreattore e il turbofan; L'elica; I razzi",
+  "Scienza e tecnologia dei materiali / Metallurgia":"La struttura dei materiali; Le proprietà meccaniche; I diagrammi di stato; Le leghe leggere (alluminio, titanio); I trattamenti termici; Polimeri, ceramici e compositi",
+  "Fondamenti di meccanica del volo":"Le prestazioni: salita, crociera, autonomia; Il decollo e l'atterraggio; La stabilità statica; I comandi di volo; La manovra",
+  "Sistemi di bordo aerospaziali":"L'impianto idraulico; L'impianto elettrico; Il carburante; I comandi di volo; L'avionica; Il condizionamento e la pressurizzazione",
+  "Gestione della manutenzione dei velivoli":"La manutenzione programmata; Le norme EASA Part 66 e Part 145; Affidabilità e ispezioni; I documenti tecnici",
+  "Prova finale":"L'argomento e il relatore; Il lavoro o il tirocinio; Scrivere l'elaborato; La presentazione"}},
 "Informatica":{
  1:{"Programmazione":"Algoritmi e problemi; Il linguaggio (C, Java o Python); Variabili, condizioni, cicli; Funzioni e ricorsione; Array, liste e stringhe; Il debug",
   "Analisi matematica":"Limiti; Derivate; Integrali; Serie",
