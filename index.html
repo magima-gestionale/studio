@@ -130,6 +130,50 @@ textarea{min-height:70px}
 .avviso button{background:none;border:0;color:#9FE0BF;font-weight:700;padding:6px;cursor:pointer}
 @media (min-width:760px){main{padding-top:20px}.velo{align-items:center}.foglio{border-radius:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+/* (1.2) le lezioni, il ripasso, il metodo */
+.sotto{grid-template-columns:repeat(5,1fr)}
+.sotto button{font-size:11.5px}
+.tondo{width:36px;height:36px;margin:2px 0 0 2px;border-radius:50%;border:0;background:var(--verdeChiaro);color:var(--verdeScuro);display:grid;place-items:center;cursor:pointer}
+.tondo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ritardo .tondo{background:#F8E5E3;color:var(--rosso)}
+#cercaLez{margin-bottom:12px}
+.etichetta{font-size:13.5px;font-weight:600;color:var(--tenue);margin:4px 0}
+.segmenti.tre{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-bottom:10px}
+.segmenti.tre label{position:relative;display:block;text-align:center;margin:0;cursor:pointer}
+.segmenti.tre input{position:absolute;opacity:0}
+.segmenti.tre span{display:block;padding:9px 4px;border-radius:8px;font-size:14px;font-weight:600;color:var(--tenue)}
+.segmenti.tre input:checked+span{background:#fff;color:var(--inchiostro);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.segmenti.tre input:focus-visible+span{outline:3px solid var(--verde)}
+.fotoRiga{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.fotoMini,.fotoAggiungi{width:72px;height:72px;border-radius:10px;border:1px solid #CAD3CC;background:#F6F8F5;padding:0;overflow:hidden;cursor:pointer;display:grid !important;place-items:center;font-size:28px;color:var(--verdeScuro) !important;font-weight:400 !important}
+.fotoMini img{width:100%;height:100%;object-fit:cover;display:block}
+.fotoMini.manca{opacity:.4}
+.fotoGrande{position:fixed;inset:0;z-index:40;background:rgba(10,15,12,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.fotoGrande img{max-width:100%;max-height:78vh;border-radius:8px}
+.fotoGrande .tasti{width:100%;max-width:420px}
+.passo{margin:12px 0 6px}
+.domande{margin:0 0 8px;padding-left:22px}
+.domande li{margin:6px 0}
+.risposta{display:block;color:var(--verdeScuro);background:var(--verdeChiaro);border-radius:8px;padding:6px 8px;margin-top:4px;font-size:14px}
+.appunti{border-left:3px solid var(--verde);padding:2px 0 2px 10px;margin:4px 0 8px}
+.appunti p{margin:4px 0}
+.consigli h3 .link{font-size:13.5px}
+.consiglio{border-top:1px solid var(--riga);padding:10px 0}
+.carta h3+.consiglio{border-top:0}
+.consiglio b{display:block}
+.consiglio p{margin:3px 0 6px;color:var(--tenue);font-size:14.5px}
+.numeri{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 4px}
+.numeri div{background:var(--fondo);border-radius:10px;padding:10px}
+.numeri b{display:block;font-size:22px}
+.numeri span{font-size:13px;color:var(--tenue)}
+.tecnica{border-top:1px solid var(--riga);padding:8px 0}
+.tecnica summary{font-weight:600;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.tecnica p{margin:4px 0;color:var(--tenue);font-size:14.5px}
+.cercaRiga{border-top:1px solid var(--riga);padding:8px 0}
+.cercaRiga .titolo{margin:2px 0}
+.barraLez .segmenti button{padding:8px 9px;font-size:13.5px;white-space:nowrap}
+.barraLez .tasto{white-space:nowrap}
+@media (max-width:380px){.barraLez .segmenti button{padding:8px 7px;font-size:13px}.barraLez .tasto.piccolo{padding:9px 10px}}
 
 </style>
 </head>
@@ -572,6 +616,304 @@ const CORSI_UNI_STUDIO = {
 const CORSI_UNI_LISTA = Object.keys(CORSI_UNI_STUDIO);
 
 /* ==========================================================================
+   LE LEZIONI, IL RIPASSO E IL METODO (31/12/2026, Studio 1.2)
+   Marco: «non solo la ricerca degli argomenti dal piano di studi: l'inserimento delle lezioni giornaliere o per
+   argomento trattato, gli appunti, e su questi dati suggerimenti su come studiare, ricercare, sviluppare un metodo».
+   - LEZIONE: data, materia, argomento trattato, appunti, le mie domande, quanto ho capito, foto (le foto stanno solo
+     sul telefono, in IndexedDB; nel file per MAGIMA vanno solo i testi).
+   - RIPASSO: ogni lezione si ripassa a intervalli che crescono (1, 3, 7, 14, 30, 60 giorni: la ripetizione
+     dilazionata). Al ripasso prima si prova a ricordare con le domande (ripasso attivo), poi si guardano gli appunti
+     e si dice com'e' andata: «ricordavo bene» allunga l'intervallo, «a meta'» lo ripete, «non ricordavo» riparte da 1.
+   - DOMANDE: fatte dagli appunti senza internet (le righe «parola: spiegazione», «X e'...», le domande scritte),
+     piu' quelle di metodo (spiegalo in un minuto, un esempio, il collegamento con la lezione prima).
+   - CONSIGLI: guardano i dati (ripassi in ritardo, appunti mancanti, argomenti capiti poco, verifiche ed esami
+     vicini, materie lasciate indietro, come vanno i ripassi) e dicono cosa fare oggi e come migliorare il metodo.
+   Nessun servizio a pagamento: tutto gira sul telefono.
+   ========================================================================== */
+const PASSI_RIPASSO = [1, 3, 7, 14, 30, 60];
+let modoLez = "giorno", cercaLez = "";
+
+function lezioniDi(s){ if(!Array.isArray(s.lezioni)) s.lezioni = []; if(!Array.isArray(s.lezioniTolte)) s.lezioniTolte = []; return s.lezioni; }
+function chiInsegna(s){ return UNI(s) ? "il docente" : "l’insegnante"; }
+function ripassoDi(x){ return x.ripasso || {passo:0, prossimo:piuGiorni(x.data || oggiIso(), 1), storia:[]}; }
+function daRipassare(s){ const o = oggiIso(); return lezioniDi(s).filter(x => { const r = ripassoDi(x); return !r.fine && r.prossimo <= o; })
+  .sort((a, b) => ripassoDi(a).prossimo.localeCompare(ripassoDi(b).prossimo)); }
+function testoRipasso(x){
+  const r = ripassoDi(x), o = oggiIso();
+  if(r.fine) return "imparata";
+  if(r.prossimo < o) return "ripasso in ritardo"; if(r.prossimo === o) return "ripasso oggi";
+  return "ripasso " + dataBreve(r.prossimo);
+}
+function lezioniCercate(s){
+  const pezzi = cercaLez.toLowerCase().split(/\s+/).filter(Boolean);
+  return lezioniDi(s).filter(x => pezzi.every(z => [x.materia, x.argomento, x.appunti, x.domande].join(" ").toLowerCase().includes(z)));
+}
+
+/* ---------- la pagina Lezioni ---------- */
+function lezioniHtml(p, s){
+  const l = lezioniDi(s), rip = daRipassare(s);
+  let h = '<div class="barraPiano barraLez"><div class="segmenti" role="group" aria-label="Come vederle">' +
+    [["giorno", "Per giorno"], ["materia", "Per materia"], ["metodo", "Il metodo"]].map(([k, t]) =>
+      '<button type="button" class="' + (modoLez === k ? "su" : "") + '" aria-pressed="' + (modoLez === k) + '" onclick="modoLez=\'' + k + '\';render()">' + t + '</button>').join("") + '</div>' +
+    '<button class="tasto piccolo" type="button" onclick="apriLezione()">+ Lezione</button></div>';
+  if(modoLez === "metodo") return h + metodoHtml(p, s);
+  if(!l.length) return h + '<section class="carta vuoto"><h2>Le lezioni</h2><p>Dopo ogni lezione scrivi cosa è stato spiegato: la materia, l’argomento, gli appunti (anche una foto della lavagna o del quaderno). ' +
+    'L’app ti dice quando ripassarla, ti fa le domande dagli appunti e ti dà i consigli per studiare meglio.</p><button class="tasto" type="button" onclick="apriLezione()">Scrivi la prima lezione</button></section>';
+  if(rip.length) h += '<section class="carta"><h3 class="rosso"><span>Da ripassare oggi</span><span class="conto">' + rip.length + '</span></h3>' + rip.slice(0, 6).map(x => rigaLezione(x, true)).join("") +
+    (rip.length > 6 ? '<p class="piccolo">e altre ' + (rip.length - 6) + '</p>' : '') + '</section>';
+  h += '<input type="search" id="cercaLez" placeholder="Cerca negli appunti" aria-label="Cerca negli appunti" value="' + esc(cercaLez) + '" oninput="cercaLez=this.value;clearTimeout(window._cl);window._cl=setTimeout(()=>{render();const c=document.getElementById(\'cercaLez\');if(c){c.focus();c.setSelectionRange(c.value.length,c.value.length);}},300)">';
+  const trovate = lezioniCercate(s);
+  if(!trovate.length) return h + '<section class="carta vuoto"><p>Nessuna lezione con «' + esc(cercaLez) + '».</p></section>';
+  if(modoLez === "materia"){
+    const g = gruppi(trovate);
+    return h + Object.keys(g).sort((a, b) => a.localeCompare(b, "it")).map(m => { const x = g[m].slice().sort((a, b) => String(b.data).localeCompare(String(a.data)));
+      const imp = x.filter(y => ripassoDi(y).fine).length;
+      return '<section class="carta"><h3><span>' + esc(m) + '</span><span class="conto">' + x.length + (x.length === 1 ? ' lezione' : ' lezioni') + (imp ? ' · ' + imp + ' imparate' : '') + '</span></h3>' + x.map(y => rigaLezione(y, false)).join("") + '</section>'; }).join("");
+  }
+  const giorni = {}; trovate.forEach(x => { (giorni[x.data || ""] = giorni[x.data || ""] || []).push(x); });
+  return h + Object.keys(giorni).sort().reverse().map(d => '<section class="carta"><h3><span>' + esc(d ? dataBreve(d) + (d !== oggiIso() && giorniFra(oggiIso(), d) > 6 ? ' · ' + dataIt(d) : '') : 'senza data') + '</span><span class="conto">' + giorni[d].length + '</span></h3>' +
+    giorni[d].map(x => rigaLezione(x, true)).join("") + '</section>').join("");
+}
+function rigaLezione(x, conMateria){
+  const r = ripassoDi(x), o = oggiIso(), cls = !r.fine && r.prossimo < o ? " ritardo" : "";
+  const info = [x.appunti ? String(x.appunti).replace(/\s+/g, " ").slice(0, 90) + (String(x.appunti).length > 90 ? "…" : "") : "senza appunti",
+    (x.foto || []).length ? (x.foto.length === 1 ? "1 foto" : x.foto.length + " foto") : "", x.capito === "poco" ? "capito poco" : ""].filter(Boolean).join(" · ");
+  return '<div class="riga lezione' + cls + '"><button class="tondo" type="button" onclick="ripassa(' + esc(JSON.stringify(x.id)) + ')" aria-label="Ripassa ' + esc(x.argomento) + '" title="Ripassa">' + ico("ripassa") + '</button>' +
+    '<button class="cosa" type="button" onclick="apriLezione(' + esc(JSON.stringify(x.id)) + ')">' + (conMateria !== false ? '<span class="materia" style="background:' + colore(x.materia) + '">' + esc(x.materia || "Altro") + '</span>' : '') +
+    '<span class="titolo">' + esc(x.argomento || "Lezione") + '</span><span class="nota">' + esc(info) + '</span></button>' +
+    '<span class="quando">' + esc(r.fine ? "imparata" : r.prossimo <= o ? (r.prossimo < o ? "in ritardo" : "oggi") : dataBreve(r.prossimo)) + '</span></div>';
+}
+
+/* ---------- scrivere una lezione ---------- */
+let fotoNuove = [];
+function apriLezione(id){
+  const p = persona(), s = studioDi(p), l = lezioniDi(s), x = id ? l.find(y => String(y.id) === String(id)) : null;
+  const v = x || {data:oggiIso(), materia:"", argomento:"", appunti:"", domande:"", capito:"", foto:[]};
+  fotoNuove = [];
+  const materie = [...new Set(l.map(y => y.materia).concat(s.argomenti.map(y => y.materia), Object.keys(argomentiDelCatalogo(s.grado, s.classe, s.indirizzo))))].filter(Boolean).sort((a, b) => a.localeCompare(b, "it"));
+  const uni = UNI(s);
+  foglio(x ? "Lezione" : "Nuova lezione",
+    '<div class="due"><label>Giorno<input id="lData" type="date" value="' + esc(v.data || "") + '"></label>' +
+    '<label>' + (uni ? 'Esame' : 'Materia') + '<input id="lMat" list="lMaterie" value="' + esc(v.materia) + '" autocomplete="off" oninput="argomentiLezione(this.value)"></label></div>' +
+    '<datalist id="lMaterie">' + materie.map(m => '<option value="' + esc(m) + '">').join("") + '</datalist>' +
+    '<label>Argomento trattato<input id="lArg" list="lArgomenti" value="' + esc(v.argomento) + '" autocomplete="off" placeholder="' + (uni ? 'es. le serie di Taylor' : 'es. le frazioni, la Rivoluzione francese') + '"></label><datalist id="lArgomenti"></datalist>' +
+    '<label>Appunti<textarea id="lApp" rows="8" placeholder="Una riga per idea. Per le definizioni: «parola: spiegazione». In fondo, tre righe di riassunto.">' + esc(v.appunti || "") + '</textarea></label>' +
+    '<label>Le mie domande<textarea id="lDom" rows="2" placeholder="cosa non è chiaro, cosa chiedere a ' + (uni ? 'lezione o al ricevimento' : 'scuola') + ' (una per riga)">' + esc(v.domande || "") + '</textarea></label>' +
+    '<p class="etichetta">Quanto ho capito</p><div class="segmenti tre" role="radiogroup" aria-label="Quanto ho capito">' +
+      [["bene", "Bene"], ["meta", "Così così"], ["poco", "Poco"]].map(([k, t]) => '<label><input type="radio" name="lCap" value="' + k + '"' + (v.capito === k ? ' checked' : '') + '><span>' + t + '</span></label>').join("") + '</div>' +
+    '<p class="etichetta">Foto della lavagna, del quaderno, del libro</p><div class="fotoRiga" id="lFoto">' + (v.foto || []).map(f => fotoMiniHtml(f)).join("") +
+      '<label class="fotoAggiungi" aria-label="Aggiungi una foto">+<input type="file" accept="image/*" capture="environment" multiple hidden onchange="aggiungiFoto(this)"></label></div>' +
+    '<p class="piccolo">Le foto restano su questo telefono; a MAGIMA vanno gli appunti scritti.</p>' +
+    '<label class="riga fattoRiga"><span class="spunta"><input id="lFatto" type="checkbox"><i></i></span> Nel piano: segna l’argomento come fatto</label>',
+    [...(x ? [{t:"Togli", chiaro:true, rosso:true, fai:() => { if(!confirm("Tolgo la lezione «" + (x.argomento || "Lezione") + "»?")) return false; const prima = istantanea();
+      l.splice(l.indexOf(x), 1); s.lezioniTolte.push({id:x.id, il:Date.now()}); (x.foto || []).forEach(fotoTogli); salva(); render(); avviso("Lezione tolta", prima); }}] : []),
+     {t:"Salva", fai:f => {
+      const arg = f.querySelector("#lArg").value.trim(), mat = f.querySelector("#lMat").value.trim();
+      if(!arg && !f.querySelector("#lApp").value.trim()) return "Scrivi l’argomento o gli appunti.";
+      const prima = istantanea(), y = x || {id:nuovoId(), foto:[]};
+      y.data = f.querySelector("#lData").value || oggiIso(); y.materia = mat || "Altro"; y.argomento = arg || "Lezione";
+      y.appunti = f.querySelector("#lApp").value.trim(); y.domande = f.querySelector("#lDom").value.trim();
+      const c = f.querySelector('input[name="lCap"]:checked'); y.capito = c ? c.value : "";
+      y.foto = [...f.querySelectorAll("#lFoto [data-foto]")].map(e => e.dataset.foto);
+      if(!x) y.ripasso = {passo:0, prossimo:piuGiorni(y.data, 1), storia:[]};
+      /* l'argomento del piano con lo stesso nome */
+      const nelPiano = s.argomenti.find(a => String(a.titolo).toLowerCase() === arg.toLowerCase() && (!mat || String(a.materia).toLowerCase() === mat.toLowerCase()));
+      if(nelPiano){ y.argomentoId = nelPiano.id; if(f.querySelector("#lFatto").checked && !nelPiano.fatto){ nelPiano.fatto = true; nelPiano.fattoIl = oggiIso(); nelPiano.mod = Date.now(); } }
+      y.mod = Date.now(); if(!x) l.push(y); fotoNuove = [];
+      salva(); render(); avviso(x ? "Lezione aggiornata" : "Lezione scritta: la ripassi " + dataBreve(y.ripasso.prossimo), prima);
+    }}]);
+  argomentiLezione(v.materia); riempiFoto();
+}
+function argomentiLezione(m){
+  const s = studioDi(persona()), dl = document.getElementById("lArgomenti"); if(!dl) return;
+  const mm = String(m || "").toLowerCase(), cat = argomentiDelCatalogo(s.grado, s.classe, s.indirizzo);
+  const l = s.argomenti.filter(a => !a.fatto && (!mm || String(a.materia).toLowerCase() === mm)).map(a => a.titolo)
+    .concat(Object.keys(cat).filter(k => k.toLowerCase() === mm).flatMap(k => cat[k]));
+  dl.innerHTML = [...new Set(l)].slice(0, 60).map(t => '<option value="' + esc(t) + '">').join("");
+}
+
+/* ---------- le foto, solo sul telefono ---------- */
+function dbFoto(){ return new Promise((ok, ko) => { const r = indexedDB.open("magima-studio-foto", 1); r.onupgradeneeded = () => r.result.createObjectStore("foto"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); }
+async function fotoFai(modo, fai){ const db = await dbFoto(); return new Promise((ok, ko) => { const t = db.transaction("foto", modo), q = fai(t.objectStore("foto")); t.oncomplete = () => ok(q && q.result); t.onerror = () => ko(t.error); }); }
+function fotoMetti(id, blob){ return fotoFai("readwrite", st => st.put(blob, id)); }
+function fotoPrendi(id){ return fotoFai("readonly", st => st.get(id)); }
+function fotoTogli(id){ return fotoFai("readwrite", st => st.delete(id)).catch(() => {}); }
+function rimpicciolisci(file){
+  return new Promise((ok, ko) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : ko(new Error("foto")), "image/jpeg", .72); };
+    im.onerror = () => { URL.revokeObjectURL(u); ko(new Error("foto")); }; im.src = u; });
+}
+async function aggiungiFoto(inp){
+  const files = [...(inp.files || [])]; inp.value = "";
+  for(const f of files){ try{ const b = await rimpicciolisci(f), id = "f" + nuovoId(); await fotoMetti(id, b); fotoNuove.push(id);
+    const r = document.querySelector("#lFoto .fotoAggiungi"); if(r) r.insertAdjacentHTML("beforebegin", fotoMiniHtml(id)); }catch(e){ avviso("Questa foto non si legge"); } }
+  riempiFoto();
+}
+function fotoMiniHtml(id){ return '<button type="button" class="fotoMini" data-foto="' + esc(id) + '" onclick="vediFoto(this)" aria-label="Guarda la foto"><img alt=""></button>'; }
+function riempiFoto(){ document.querySelectorAll("[data-foto] img:not([src])").forEach(img => { const id = img.parentNode.dataset.foto;
+  fotoPrendi(id).then(b => { if(b) img.src = URL.createObjectURL(b); else img.parentNode.classList.add("manca"); }).catch(() => img.parentNode.classList.add("manca")); }); }
+function vediFoto(b){
+  const id = b.dataset.foto, src = b.querySelector("img").src, nelModulo = !!b.closest("#lFoto");
+  const v = document.createElement("div"); v.className = "fotoGrande"; v.innerHTML = '<img alt="" src="' + esc(src) + '"><div class="tasti">' +
+    (nelModulo ? '<button class="tasto chiaro rosso" type="button">Togli la foto</button>' : '') + '<button class="tasto" type="button">Chiudi</button></div>';
+  document.body.appendChild(v);
+  const t = v.querySelectorAll("button"); t[t.length - 1].onclick = () => v.remove();
+  if(nelModulo) t[0].onclick = () => { b.remove(); if(fotoNuove.includes(id)) fotoTogli(id); v.remove(); };
+}
+/* all'avvio: via le foto che nessuna lezione usa (scattate e poi non salvate, o di lezioni tolte) */
+async function pulisciFoto(){
+  try{ const usate = new Set(); D.persone.forEach(p => ((p.studio || {}).lezioni || []).forEach(x => (x.foto || []).forEach(f => usate.add(f))));
+    const chiavi = await fotoFai("readonly", st => st.getAllKeys()); /* solo quelle di piu' di un giorno fa: una foto appena scattata puo' essere in una lezione non ancora salvata */
+    (chiavi || []).filter(k => !usate.has(k) && !fotoNuove.includes(k) && Date.now() - Number(String(k).slice(1)) / 10 > 86400000).forEach(fotoTogli); }catch(e){}
+}
+
+/* ---------- il ripasso ---------- */
+function domandeDa(x, s){
+  const q = [], visti = new Set(), metti = (d, r, mia) => { const k = d.toLowerCase(); if(visti.has(k)) return; visti.add(k); q.push({d:d, r:r || "", mia:!!mia}); };
+  String(x.domande || "").split(/\n+/).map(r => r.trim()).filter(Boolean).forEach(r => metti(/\?$/.test(r) ? r : r + "?", "", true));
+  let spiega = 0;
+  String(x.appunti || "").split(/\n+/).map(r => r.replace(/^[\s\-–•*·>]+|^\d+[.)]\s*/g, "").trim()).filter(Boolean).forEach(r => {
+    let m;
+    if(/\?$/.test(r)) metti(r, "", true);
+    else if((m = r.match(/^([^:=]{2,60}?)\s*[:=]\s*(.{3,})$/))) metti("Che cos’è «" + m[1].trim() + "»?", m[2].trim());
+    else if((m = r.match(/^(.{2,50}?)\s+(è|sono|significa|indica|si chiama|serve a|servono a|si usa per)\s+(.{3,})$/i)))
+      metti((/serv|usa per/i.test(m[2]) ? "A che cosa serve «" : /^sono$/i.test(m[2]) ? "Che cosa sono «" : "Che cos’è «") + m[1].trim() + "»?", r);
+    else if(r.length > 25 && r.length < 180 && spiega < 3){ spiega++; metti("Spiega con parole tue: " + r, ""); }
+  });
+  const arg = x.argomento || "l’argomento";
+  const prima = lezioniDi(s).filter(y => y !== x && y.materia === x.materia && String(y.data) < String(x.data)).sort((a, b) => String(b.data).localeCompare(String(a.data)))[0];
+  metti("Spiega «" + arg + "» in un minuto, ad alta voce, come a un compagno che era assente.", "");
+  metti("Fai un esempio concreto di «" + arg + "»" + (UNI(s) || s.grado === "superiore" ? " o risolvi un esercizio senza guardare la soluzione." : "."), "");
+  if(prima) metti("Che cosa c’entra «" + arg + "» con la lezione prima, «" + prima.argomento + "»?", "");
+  return q.slice(0, 10);
+}
+function ripassa(id){
+  const p = persona(), s = studioDi(p), x = lezioniDi(s).find(y => String(y.id) === String(id)); if(!x) return;
+  const q = domandeDa(x, s), r = ripassoDi(x);
+  foglio("Ripasso · " + (x.argomento || "Lezione"),
+    '<p class="piccolo"><span class="materia" style="background:' + colore(x.materia) + '">' + esc(x.materia) + '</span> lezione del ' + dataIt(x.data) + (r.storia && r.storia.length ? ' · ' + r.storia.length + (r.storia.length === 1 ? ' ripasso fatto' : ' ripassi fatti') : '') + '</p>' +
+    '<p class="passo"><b>1.</b> Prima prova a ricordare, senza guardare: rispondi a voce o su un foglio.</p><ol class="domande">' +
+      q.map(y => '<li>' + esc(y.d) + (y.r ? ' <button class="link" type="button" onclick="this.nextElementSibling.hidden=false;this.remove()">risposta</button><span class="risposta" hidden>' + esc(y.r) + '</span>' : '') + '</li>').join("") + '</ol>' +
+    '<p class="passo"><b>2.</b> Poi controlla sugli appunti e completa quello che mancava.</p>' +
+    '<button class="tasto chiaro largo" type="button" onclick="this.nextElementSibling.hidden=false;this.remove();riempiFoto()">Mostra gli appunti</button>' +
+    '<div class="appunti" hidden>' + (x.appunti ? '<p>' + esc(x.appunti).replace(/\n/g, "<br>") + '</p>' : '<p class="piccolo">Nessun appunto scritto.</p>') +
+      ((x.foto || []).length ? '<div class="fotoRiga">' + x.foto.map(f => fotoMiniHtml(f)).join("") + '</div>' : '') + '<p class="piccolo">Dove approfondire: ' + collegamenti(x.argomento, x.materia, s) + '</p></div>' +
+    '<p class="passo"><b>3.</b> Com’è andata?</p>',
+    [{t:"Non ricordavo", chiaro:true, fai:() => esitoRipasso(x, "no")}, {t:"A metà", chiaro:true, fai:() => esitoRipasso(x, "meta")}, {t:"Ricordavo bene", fai:() => esitoRipasso(x, "bene")}]);
+}
+function esitoRipasso(x, esito){
+  const prima = istantanea(), r = ripassoDi(x), o = oggiIso();
+  let passo = esito === "bene" ? r.passo + 1 : esito === "meta" ? r.passo : 0;
+  const storia = (r.storia || []).concat([{il:o, esito:esito}]).slice(-20);
+  x.ripasso = passo >= PASSI_RIPASSO.length ? {passo:passo, prossimo:"", fine:true, storia:storia} : {passo:passo, prossimo:piuGiorni(o, PASSI_RIPASSO[passo]), storia:storia};
+  x.mod = Date.now(); salva(); render();
+  avviso(x.ripasso.fine ? "Imparata: non serve più ripassarla, salvo prima di una verifica" : esito === "no" ? "Si riparte: la ripassi domani" : "Prossimo ripasso " + dataBreve(x.ripasso.prossimo), prima);
+}
+
+/* ---------- i consigli: dai dati a cosa fare ---------- */
+function verificheVicine(s){
+  const o = oggiIso(), fino = piuGiorni(o, 14);
+  return s.argomenti.filter(a => !a.fatto && a.entro && a.entro >= o && a.entro <= fino && /verific|compit|interrog|esam|appell|\btest\b|prova|quiz|esonero|scritto|orale/i.test(a.titolo + " " + (a.note || "")))
+    .sort((a, b) => a.entro.localeCompare(b.entro));
+}
+function consigli(p, s){
+  const out = [], o = oggiIso(), l = lezioniDi(s), rip = daRipassare(s), uni = UNI(s), chi = chiInsegna(s);
+  const ripId = id => esc(JSON.stringify(id));
+  if(rip.length) out.push({peso:100, t:"Prima i ripassi, poi le cose nuove", d:rip.length + (rip.length === 1 ? " lezione da ripassare" : " lezioni da ripassare") + ": " + rip.slice(0, 3).map(x => "«" + x.argomento + "»").join(", ") +
+    (rip.length > 3 ? " e altre" : "") + ". Dieci minuti ciascuna: prima provi a ricordare con le domande, poi guardi gli appunti.", az:'<button class="tasto piccolo" type="button" onclick="ripassa(' + ripId(rip[0].id) + ')">Comincia</button>'});
+  verificheVicine(s).slice(0, 2).forEach(v => {
+    const g = giorniFra(v.entro, o), sue = l.filter(x => String(x.materia).toLowerCase() === String(v.materia).toLowerCase());
+    out.push({peso:95 - g, t:(g === 0 ? "Oggi" : g === 1 ? "Domani" : "Fra " + g + " giorni") + ": " + v.titolo + " (" + v.materia + ")",
+      d:(sue.length ? (sue.length === 1 ? "Ripassa la lezione di " + v.materia + " con le domande. " : "Ripassa le " + sue.length + " lezioni di " + v.materia + " con le domande, partendo da quelle capite meno. ") : "Non ci sono lezioni scritte di " + v.materia + ": raccogli gli appunti e scrivili qui. ") +
+        (g > 3 ? "Dividi il lavoro sui giorni che restano, un pezzo al giorno; l’ultimo giorno solo ripasso. " : "") +
+        (uni ? "Fai almeno una prova d’esame degli anni passati a tempo, come fosse vera." : "Prova a fare gli esercizi senza guardare il libro, come in verifica.")});
+  });
+  const senza = l.filter(x => giorniFra(o, x.data || o) <= 2 && String(x.appunti || "").length < 120);
+  if(senza.length) out.push({peso:80, t:"Completa gli appunti di " + (senza.length === 1 ? "«" + senza[0].argomento + "»" : senza.length + " lezioni"),
+    d:"Nelle prime 24 ore si ricorda ancora quasi tutta la lezione: riscrivi gli appunti in ordine, una riga per idea, le definizioni come «parola: spiegazione», e in fondo tre righe di riassunto. Così l’app ti può fare le domande.",
+    az:'<button class="tasto piccolo chiaro" type="button" onclick="apriLezione(' + ripId(senza[0].id) + ')">Apri</button>'});
+  const poco = l.filter(x => x.capito === "poco" && !(ripassoDi(x).storia || []).some(z => z.esito === "bene")).slice(-2);
+  poco.forEach(x => out.push({peso:75, t:"Su «" + x.argomento + "» hai capito poco",
+    d:"Rileggi la parte del libro, guarda una spiegazione diversa da quella in classe e scrivi le domande per " + chi + ". Cerca: " + collegamenti(x.argomento, x.materia, s), html:true,
+    az:'<button class="tasto piccolo chiaro" type="button" onclick="apriLezione(' + ripId(x.id) + ')">Le domande</button>'}));
+  const mat = gruppi(l);
+  Object.keys(mat).forEach(m => { const xs = mat[m]; if(xs.length < 2) return;
+    const ultimo = xs.flatMap(x => (ripassoDi(x).storia || []).map(z => z.il)).concat(xs.map(x => x.data)).sort().pop();
+    const g = ultimo ? giorniFra(o, ultimo) : 99;
+    if(g >= 10) out.push({peso:50 + Math.min(g, 30), t:m + " è ferma da " + g + " giorni", d:"Riprendila oggi anche solo per 15 minuti: ripassa la lezione più vecchia, così non si accumula."}); });
+  const storia = l.flatMap(x => ripassoDi(x).storia || []);
+  if(storia.length >= 5 && storia.filter(z => z.esito === "no").length / storia.length >= .4)
+    out.push({peso:60, t:"Molti ripassi «non ricordavo»", d:"Succede quando si legge senza fermarsi. Studia a pezzi di 25 minuti con 5 di pausa; alla fine di ogni pezzo chiudi il libro e ripeti a voce, poi controlla. Meglio poco e spesso che tanto una volta."});
+  if(l.length >= 3 && !l.some(x => x.domande || /\?/.test(x.appunti || "")))
+    out.push({peso:40, t:"Scrivi le domande mentre prendi appunti", d:"Metodo Cornell: accanto a ogni pezzo di appunti scrivi la domanda a cui risponde (nel campo «Le mie domande»), in fondo un riassunto di tre righe. Al ripasso rispondi alle domande coprendo gli appunti."});
+  const settimana = l.filter(x => giorniFra(o, x.data || o) <= 7);
+  if(settimana.length >= 4 && new Set(settimana.map(x => x.materia)).size === 1)
+    out.push({peso:35, t:"Alterna le materie", d:"Questa settimana solo " + settimana[0].materia + ". Studiare due o tre materie diverse nello stesso pomeriggio, a blocchi, aiuta a ricordare e a capire quando usare cosa."});
+  if(!l.length) out.push({peso:30, t:"Scrivi le lezioni", d:"Dopo ogni lezione bastano due minuti: materia, argomento, qualche riga di appunti o una foto. Da lì l’app ti dice quando ripassare e cosa chiederti."});
+  out.push({peso:10, t:"Il consiglio di oggi", d:consiglioDelGiorno(s)});
+  return out.sort((a, b) => b.peso - a.peso);
+}
+const CONSIGLI_GIORNO = {
+  primaria:["Leggere ad alta voce dieci minuti al giorno, anche un fumetto: la lettura si allena così.", "I compiti sempre alla stessa ora e nello stesso posto, senza televisione accesa.", "Prima di cominciare, raccontami cosa hai fatto oggi a scuola: è già un ripasso.", "Le tabelline si imparano a pezzi: una al giorno, ripetuta anche in macchina.", "Un disegno o uno schema aiuta a ricordare la storia e le scienze."],
+  media:["Prima i compiti difficili, quando sei più fresco; quelli facili alla fine.", "Fai uno schema con le parole chiave e le frecce: è più facile da ripassare del libro.", "Il telefono in un’altra stanza mentre studi: anche solo vederlo distrae.", "Ripeti a voce, non solo con gli occhi: se riesci a spiegarlo, lo sai.", "Il giorno prima della verifica ripassa, non studiare cose nuove; e dormi bene."],
+  superiore:["Pomodoro: 25 minuti di studio, 5 di pausa; dopo quattro, una pausa lunga.", "Fai le domande che farebbe il professore e rispondi per iscritto.", "Studia sui tuoi appunti e sul libro insieme: dove non tornano, c’è la domanda da fare.", "Per matematica e fisica: rifai gli esercizi svolti coprendo la soluzione.", "Organizza la settimana la domenica: verifiche, interrogazioni, ripassi."],
+  universita:["Parti dalla data dell’appello e vai all’indietro: quante settimane, quali capitoli, quando le prove d’esame.", "Le prove degli anni passati sono la miglior guida: falle a tempo, come fosse vero.", "Studia con un compagno: a turno uno spiega e l’altro fa domande.", "Vai a ricevimento con le domande scritte: si capisce cosa il docente considera importante.", "Dopo ogni lezione, 20 minuti per sistemare gli appunti: a fine corso valgono il doppio."]
+};
+function consiglioDelGiorno(s){ const l = CONSIGLI_GIORNO[s.grado] || CONSIGLI_GIORNO.media, n = Math.floor(new Date(oggiIso() + "T12:00:00").getTime() / 86400000); return l[n % l.length]; }
+function consiglioHtml(c){ return '<div class="consiglio"><b>' + esc(c.t) + '</b><p>' + (c.html ? c.d : esc(c.d)) + '</p>' + (c.az ? '<div>' + c.az + '</div>' : '') + '</div>'; }
+
+/* ---------- in Oggi ---------- */
+function oggiLezioniHtml(p, s){
+  const rip = daRipassare(s), c = consigli(p, s).filter(x => x.t !== "Il consiglio di oggi" || lezioniDi(s).length).slice(0, 3);
+  let h = '';
+  if(rip.length) h += '<section class="carta"><h3 class="rosso"><span>Da ripassare</span><span class="conto">' + rip.length + '</span></h3>' + rip.slice(0, 4).map(x => rigaLezione(x, true)).join("") +
+    (rip.length > 4 ? '<button class="link" type="button" onclick="modoLez=\'giorno\';vai(\'lezioni\')">Tutte le lezioni</button>' : '') + '</section>';
+  if(c.length) h += '<section class="carta consigli"><h3><span>Per studiare meglio</span><button class="link" type="button" onclick="modoLez=\'metodo\';vai(\'lezioni\')">Il metodo</button></h3>' + c.map(consiglioHtml).join("") + '</section>';
+  return h;
+}
+
+/* ---------- Il metodo ---------- */
+const TECNICHE = [
+  ["Ripasso attivo", "Chiudi il libro e prova a ricordare: rispondi alle domande, ripeti a voce, scrivi quello che sai. Ricordare è ciò che fissa le cose; rileggere dà solo l’impressione di saperle."],
+  ["Ripasso a intervalli", "Lo stesso argomento ripassato dopo 1, 3, 7, 14, 30 giorni resta molto più a lungo che studiato tutto insieme. L’app li mette in calendario da sola."],
+  ["Appunti Cornell", "Il foglio in tre parti: a destra gli appunti, a sinistra le domande e le parole chiave, in fondo il riassunto. Qui: Appunti, Le mie domande e le ultime tre righe."],
+  ["Tecnica di Feynman", "Spiega l’argomento con parole semplici, come a un bambino. Dove ti blocchi c’è quello che non hai capito: torna al libro solo lì."],
+  ["Pomodoro", "25 minuti di studio senza telefono, 5 di pausa. Dopo quattro giri una pausa lunga. Aiuta a cominciare e a non stancarsi."],
+  ["Alternare le materie", "Due o tre materie nello stesso pomeriggio, a blocchi, invece di una sola tutto il giorno: si impara a distinguere e si ricorda meglio."],
+  ["Esempi ed esercizi", "Per ogni regola un esempio tuo; per matematica, fisica e materie tecniche gli esercizi svolti rifatti coprendo la soluzione, poi quelli nuovi."],
+  ["Mappe e schemi", "Le parole chiave collegate con frecce: si vede il quadro intero e si ripassa in pochi minuti."]
+];
+function metodoHtml(p, s){
+  const l = lezioniDi(s), storia = l.flatMap(x => ripassoDi(x).storia || []), o = oggiIso(), mese = o.slice(0, 7);
+  const bene = storia.filter(z => z.esito === "bene").length, imp = l.filter(x => ripassoDi(x).fine).length;
+  let h = '<section class="carta"><h3>I numeri</h3><div class="numeri">' +
+    [[l.filter(x => String(x.data).slice(0, 7) === mese).length, "lezioni questo mese"], [storia.filter(z => String(z.il).slice(0, 7) === mese).length, "ripassi questo mese"],
+     [storia.length ? Math.round(bene * 100 / storia.length) + "%" : "–", "ripassi «ricordavo bene»"], [imp, imp === 1 ? "lezione imparata" : "lezioni imparate"]].map(([n, t]) => '<div><b>' + n + '</b><span>' + t + '</span></div>').join("") + '</div></section>';
+  h += '<section class="carta consigli"><h3>I consigli per te</h3>' + consigli(p, s).map(consiglioHtml).join("") + '</section>';
+  const ultimi = l.slice().sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, 5);
+  if(ultimi.length) h += '<section class="carta"><h3>Cerca e approfondisci</h3><p class="piccolo">Gli argomenti delle ultime lezioni: una spiegazione diversa da quella in classe aiuta a capire.' + (UNI(s) ? ' Per l’università anche gli articoli e i libri (Google Scholar) e le dispense del corso.' : '') + '</p>' +
+    ultimi.map(x => '<div class="cercaRiga"><span class="materia" style="background:' + colore(x.materia) + '">' + esc(x.materia) + '</span><span class="titolo">' + esc(x.argomento) + '</span>' + collegamenti(x.argomento, x.materia, s) +
+      (UNI(s) ? '<span class="collegamenti"><a href="https://scholar.google.com/scholar?hl=it&q=' + encodeURIComponent(x.argomento) + '" target="_blank" rel="noopener">Google Scholar</a></span>' : '') + '</div>').join("") + '</section>';
+  h += '<section class="carta"><h3>Le tecniche</h3>' + TECNICHE.map(([t, d]) => '<details class="tecnica"><summary>' + esc(t) + '</summary><p>' + esc(d) + '</p></details>').join("") + '</section>';
+  return h;
+}
+
+/* ---------- unire le lezioni di due copie (uguale in MAGIMA) ---------- */
+function fondiLezioni(mio, loro){
+  const tolte = new Map();
+  (mio.lezioniTolte || []).concat(loro.lezioniTolte || []).forEach(t => { const k = String(t.id); tolte.set(k, Math.max(tolte.get(k) || 0, +t.il || 0)); });
+  const per = new Map(); let nuove = 0;
+  (mio.lezioni || []).forEach(x => per.set(String(x.id), x));
+  (loro.lezioni || []).forEach(y => { const k = String(y.id), x = per.get(k);
+    if(!x){ per.set(k, y); nuove++; }
+    else if((+y.mod || 0) > (+x.mod || 0)) per.set(k, Object.assign({}, y, {foto:(x.foto || []).concat((y.foto || []).filter(f => !(x.foto || []).includes(f)))})); });
+  const lezioni = [...per.values()].filter(x => !(tolte.has(String(x.id)) && tolte.get(String(x.id)) >= (+x.mod || 0)));
+  return {lezioni:lezioni, lezioniTolte:[...tolte.entries()].map(([id, il]) => ({id:isNaN(+id) ? id : +id, il:il})).slice(-500), nuove:nuove};
+}
+
+/* ==========================================================================
    STUDIO · l'app per il telefono (31/12/2026)
    Lo stesso Studio di MAGIMA (patch-10e188), fatto per il telefono e senza bisogno di MAGIMA:
    - i dati stanno SOLO sul telefono (localStorage), anche senza internet;
@@ -581,7 +923,7 @@ const CORSI_UNI_LISTA = Object.keys(CORSI_UNI_STUDIO);
    Il catalogo degli argomenti (catalogo.js) e' lo stesso di MAGIMA.
    ========================================================================== */
 const CHIAVE = "magima-studio-v1";
-const VERSIONE_APP = "1.1 · 31/12/2026";
+const VERSIONE_APP = "1.2 · 31/12/2026";
 const GRADI = [{k:"primaria", et:"Scuola primaria (elementare)", classi:5}, {k:"media", et:"Scuola media", classi:3},
   {k:"superiore", et:"Scuola superiore", classi:5}, {k:"universita", et:"Università", classi:6}];
 const UNI = s => !!s && s.grado === "universita";
@@ -644,13 +986,17 @@ function fondiStudio(mio, loro){
   const altro = base === mio ? loro : mio;
   ["grado", "classe", "indirizzo", "anno", "sezione", "scuola", "mail", "modScuola"].forEach(k => { if(base[k] !== undefined) out[k] = base[k]; else if(altro[k] !== undefined) out[k] = altro[k]; });
   out.argomenti = restano; out.tolti = [...tolti.entries()].map(([id, il]) => ({id:isNaN(+id) ? id : +id, il:il})).slice(-500);
-  return {studio:out, nuovi:nuovi, cambiati:cambiati, tolti:prima - restano.length};
+  /* (1.2) le lezioni, con la stessa regola */
+  const fl = fondiLezioni(mio, loro); out.lezioni = fl.lezioni; out.lezioniTolte = fl.lezioniTolte;
+  return {studio:out, nuovi:nuovi, cambiati:cambiati, tolti:prima - restano.length, lezioniNuove:fl.nuove};
 }
 
 /* ---------- disegno ---------- */
 const ICONE = {
   oggi:'<path d="M4 6.5h16v13H4z"/><path d="M4 10h16M8 4v4M16 4v4"/><path d="M9 14.5l2 2 4-4"/>',
   piano:'<path d="M5 5h14M5 10h14M5 15h9M5 20h6"/>',
+  lezioni:'<path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14.5a1.5 1.5 0 0 1-1.5 1.5H6z"/><path d="M6 3.5v17M9.5 8h6M9.5 11.5h6M9.5 15h4"/>',
+  ripassa:'<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.5l3 2"/>',
   trova:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
   io:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
   libro:'<path d="M2.5 5h6a3.5 3.5 0 0 1 3.5 3.5V20a2.5 2.5 0 0 0-2.5-2.5h-7z"/><path d="M21.5 5h-6A3.5 3.5 0 0 0 12 8.5V20a2.5 2.5 0 0 1 2.5-2.5h7z"/>'
@@ -664,18 +1010,18 @@ function render(){
   let h = '<header class="testa"><div class="testaRiga"><span class="marchio">' + ico("libro") + '</span><div class="chi">' +
     '<button class="nome" type="button" onclick="scegliPersona()" aria-label="Cambia persona">' + esc(p.nome) + (D.persone.length > 1 ? ' <span class="giu">▾</span>' : '') + '</button>' +
     '<div class="classe">' + esc(s.grado ? testoClasse(s) + " · " + (s.anno || annoScolastico()) : "scegli la scuola") + '</div></div></div></header>';
-  h += '<main id="corpo">' + (installaHtml()) + (parte === "oggi" ? oggiHtml(p, s) : parte === "piano" ? pianoHtml(p, s) : parte === "trova" ? trovaHtml(p, s) : ioHtml(p, s)) + '</main>';
-  const rit = argomenti().filter(x => !x.fatto && x.entro && x.entro < oggiIso()).length;
-  h += '<nav class="sotto" aria-label="Sezioni">' + [["oggi", "Oggi"], ["piano", "Piano"], ["trova", "Trova"], ["io", "Scuola"]].map(([k, t]) =>
+  h += '<main id="corpo">' + (installaHtml()) + (parte === "oggi" ? oggiHtml(p, s) : parte === "piano" ? pianoHtml(p, s) : parte === "trova" ? trovaHtml(p, s) : parte === "lezioni" ? lezioniHtml(p, s) : ioHtml(p, s)) + '</main>';
+  const rit = argomenti().filter(x => !x.fatto && x.entro && x.entro < oggiIso()).length, rip = daRipassare(s).length;
+  h += '<nav class="sotto" aria-label="Sezioni">' + [["oggi", "Oggi"], ["piano", "Piano"], ["lezioni", "Lezioni"], ["trova", "Trova"], ["io", "Scuola"]].map(([k, t]) =>
     '<button type="button" class="' + (parte === k ? "su" : "") + '"' + (parte === k ? ' aria-current="page"' : '') + ' onclick="vai(\'' + k + '\')">' + ico(k) + '<span>' + t + '</span>' +
-    (k === "piano" && rit ? '<b class="pallino">' + rit + '</b>' : '') + '</button>').join("") + '</nav>';
+    (k === "piano" && rit ? '<b class="pallino">' + rit + '</b>' : '') + (k === "lezioni" && rip ? '<b class="pallino">' + rip + '</b>' : '') + '</button>').join("") + '</nav>';
   app.innerHTML = h;
 }
 function vai(k){ parte = k; render(); window.scrollTo(0, 0); }
 
 function benvenuto(){
   return '<main class="benvenuto"><div class="marchioGrande">' + ico("libro") + '</div><h1>Studio</h1>' +
-    '<p>Il piano di studi dell’anno: gli argomenti della classe, settimana per settimana, da segnare quando sono fatti.</p>' +
+    '<p>Il piano di studi dell’anno, le lezioni con i loro appunti, i ripassi al momento giusto e i consigli per studiare meglio.</p>' +
     '<form class="carta modulo" onsubmit="event.preventDefault();primaPersona(this)">' +
     '<label>Chi studia?<input name="nome" required autocomplete="given-name" placeholder="il nome"></label>' +
     '<label>Nato il<input name="nato" type="date"></label>' +
@@ -707,6 +1053,7 @@ function oggiHtml(p, s){
   const pc = l.length ? Math.round(fatti * 100 / l.length) : 0;
   let h = '<section class="carta riassunto"><div class="cerchio" style="--p:' + pc + '"><span>' + pc + '%</span></div><div><h2>Ciao ' + esc(String(p.nome).split(" ")[0]) + '</h2>' +
     '<p>' + (l.length ? fatti + ' argomenti fatti su ' + l.length + '.' : 'Il piano è vuoto.') + (rit.length ? ' <b class="rosso">' + rit.length + ' in ritardo.</b>' : '') + '</p></div></section>';
+  h += oggiLezioniHtml(p, s);
   if(!l.length) return h + '<section class="carta vuoto"><p>In «Trova» ci sono ' + (UNI(s) ? 'gli esami ' : 'gli argomenti ') + esc(dellaClasse(s)) + ': si spuntano e si mettono nel piano.</p><button class="tasto" type="button" onclick="vai(\'trova\')">Trova gli argomenti</button></section>';
   if(rit.length) h += '<section class="carta"><h3 class="rosso">In ritardo</h3>' + rit.map(x => rigaHtml(x)).join("") + '</section>';
   h += '<section class="carta"><h3>Questa settimana</h3>' + (sett.length ? sett.map(x => rigaHtml(x)).join("") : '<p class="piccolo">Niente da fare fino a domenica.</p>') + '</section>';
@@ -835,7 +1182,7 @@ function ioHtml(p, s){
     '<label><span id="tScuola">' + (uni ? 'Università' : 'Nome della scuola') + '</span><input name="scuola" value="' + esc(s.scuola || "") + '"></label>' +
     '<label>A chi mandare il piano<input name="mail" type="email" multiple value="' + esc(s.mail || "") + '" placeholder="mail (facoltativa)"></label>' +
     '<button class="tasto" type="submit">Salva la scuola</button></form>';
-  h += '<section class="carta"><h3>Manda il piano</h3><label class="soloCampo">Cosa<select id="cosaManda"><option value="due">Le prossime due settimane</option><option value="dafare">Tutto quello da fare</option><option value="tutto">Tutto il piano</option></select></label>' +
+  h += '<section class="carta"><h3>Manda il piano</h3><label class="soloCampo">Cosa<select id="cosaManda"><option value="due">Le prossime due settimane</option><option value="dafare">Tutto quello da fare</option><option value="tutto">Tutto il piano</option><option value="lezioni">Le lezioni e gli appunti</option></select></label>' +
     '<div class="tasti"><button class="tasto" type="button" onclick="condividiPiano()">Condividi</button><button class="tasto chiaro" type="button" onclick="mailPiano()">Per mail</button></div></section>';
   h += '<section class="carta"><h3>Con MAGIMA</h3><p class="piccolo">I dati stanno solo su questo telefono. «Manda a MAGIMA» prepara un file da mandare (con la posta o WhatsApp) a chi usa MAGIMA, che lo riprende nella pagina Studio: è anche la copia di sicurezza. «Prendi da MAGIMA» apre il file che arriva da MAGIMA e lo unisce a questo piano.</p>' +
     '<div class="tasti"><button class="tasto" type="button" onclick="mandaAMagima()">Manda a MAGIMA</button><button class="tasto chiaro" type="button" onclick="prendiFile()">Prendi da MAGIMA</button></div>' +
@@ -883,6 +1230,8 @@ function togliPersona(){
 /* mandare il piano */
 function testoPiano(cosa){
   const p = persona(), s = studioDi(p), fino = piuGiorni(lunedi(oggiIso()), 13);
+  if(cosa === "lezioni") return "Le lezioni di " + p.nome + (s.grado ? " (" + testoClasse(s) + ")" : "") + ":\n\n" + (lezioniDi(s).slice().sort((a, b) => String(a.data).localeCompare(String(b.data)))
+    .map(x => dataIt(x.data) + " · " + x.materia + ": " + x.argomento + (x.appunti ? "\n" + x.appunti : "") + (x.domande ? "\nDomande: " + x.domande.replace(/\n+/g, "; ") : "")).join("\n\n") || "- nessuna lezione scritta") + "\n";
   let l = s.argomenti.slice();
   if(cosa === "due") l = l.filter(x => !x.fatto && (!x.entro || x.entro <= fino)); else if(cosa === "dafare") l = l.filter(x => !x.fatto);
   l.sort((a, b) => (a.fatto - b.fatto) || ordina(a, b));
@@ -927,7 +1276,7 @@ function leggiFile(inp){
     if(!p.natoIl && d.persona.natoIl) p.natoIl = d.persona.natoIl;
     const r = fondiStudio(studioDi(p), d.studio);
     p.studio = r.studio; D.scelta = p.id; salva(); parte = "oggi"; render();
-    avviso("Piano di " + p.nome + " preso: " + r.nuovi + " nuovi, " + r.cambiati + " aggiornati" + (r.tolti ? ", " + r.tolti + " tolti" : ""), prima);
+    avviso("Piano di " + p.nome + " preso: " + r.nuovi + " nuovi, " + r.cambiati + " aggiornati" + (r.tolti ? ", " + r.tolti + " tolti" : "") + (r.lezioniNuove ? ", " + r.lezioniNuove + " lezioni" : ""), prima);
   });
 }
 
@@ -973,6 +1322,7 @@ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().c
 if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 window.addEventListener("storage", e => { if(e.key === CHIAVE){ D = leggi(); render(); } });
 render();
+setTimeout(pulisciFoto, 3000);
 
 </script>
 </body>
