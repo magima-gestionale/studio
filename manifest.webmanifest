@@ -1,0 +1,30 @@
+{
+ "name": "Studio",
+ "short_name": "Studio",
+ "description": "Il piano di studi dell’anno, settimana per settimana.",
+ "lang": "it",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#F2F4F0",
+ "theme_color": "#2E7D5B",
+ "icons": [
+  {
+   "src": "icone/icona-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icone/icona-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icone/icona-maschera-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

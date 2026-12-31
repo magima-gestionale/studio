@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Studio</title>
+<meta name="description" content="Il piano di studi dell’anno, settimana per settimana. I dati restano sul telefono.">
+<meta name="theme-color" content="#2E7D5B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<style>
+:root{--fondo:#F2F4F0;--carta:#fff;--inchiostro:#1E2A24;--tenue:#5E6B64;--riga:#E1E6E0;--verde:#2E7D5B;--verdeScuro:#21573F;--verdeChiaro:#E3F1EA;--rosso:#B3261E;--ombra:0 1px 2px rgba(30,42,36,.06),0 2px 10px rgba(30,42,36,.05);
+  --sotto:calc(64px + env(safe-area-inset-bottom))}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--inchiostro);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.testa{position:sticky;top:0;z-index:5;background:var(--verde);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
+.testaRiga{display:flex;align-items:center;gap:12px;max-width:720px;margin:0 auto}
+.marchio{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.marchio svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}
+.chi{min-width:0}
+.nome{background:none;border:0;padding:0;color:#fff;font-size:19px;font-weight:700;text-align:left;cursor:pointer}
+.giu{font-size:13px;opacity:.8}
+.classe{font-size:13px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{max-width:720px;margin:0 auto;padding:14px 12px calc(var(--sotto) + 84px)}
+.carta{background:var(--carta);border-radius:14px;box-shadow:var(--ombra);padding:14px 14px 10px;margin-bottom:12px}
+.carta h2{margin:0 0 4px;font-size:20px}
+.carta h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px;font-size:15px;letter-spacing:.01em}
+.conto{font-size:13px;font-weight:600;color:var(--tenue)}
+.rosso{color:var(--rosso)}
+.piccolo{font-size:13.5px;color:var(--tenue);margin:6px 0}
+.centro{text-align:center}
+.vuoto p{color:var(--tenue)}
+.riassunto{display:flex;gap:16px;align-items:center}
+.riassunto p{margin:2px 0 4px;color:var(--tenue)}
+.cerchio{--p:0;width:68px;height:68px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--verde) calc(var(--p)*1%),var(--verdeChiaro) 0)}
+.cerchio span{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.riga{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:start;gap:4px 8px;padding:8px 0;border-top:1px solid var(--riga)}
+.carta h3+.riga,.carta .barra+.riga,.carta .tutti+.riga{border-top:0}
+.riga.scegli{grid-template-columns:40px minmax(0,1fr)}
+.spunta{position:relative;width:40px;height:32px;display:grid;place-items:center;cursor:pointer}
+.spunta input{position:absolute;opacity:0;width:40px;height:40px;margin:0;cursor:pointer}
+.spunta i{width:24px;height:24px;border:2px solid #9AA7A0;border-radius:7px;background:#fff;transition:background .15s,border-color .15s}
+.spunta input:checked+i{background:var(--verde);border-color:var(--verde);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:18px;background-repeat:no-repeat;background-position:center}
+.spunta input:disabled+i{opacity:.5}
+.spunta input:focus-visible+i{outline:3px solid var(--verde);outline-offset:2px}
+.cosa{background:none;border:0;padding:4px 0;text-align:left;min-width:0;cursor:pointer;display:block}
+.titolo{display:block;font-weight:600}
+.fatto .titolo{color:var(--tenue);text-decoration:line-through;font-weight:500}
+.riga.scegli.fatto .titolo{text-decoration:none}
+.nota{display:block;font-size:13px;color:var(--tenue)}
+.materia{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:10px;margin-bottom:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quando{font-size:13px;color:var(--tenue);padding-top:6px;white-space:nowrap}
+.ritardo .quando{color:var(--rosso);font-weight:700}
+.collegamenti{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-size:13px}
+.collegamenti a{color:var(--verdeScuro);padding:3px 0}
+.barra{height:6px;background:var(--verdeChiaro);border-radius:3px;overflow:hidden;margin:6px 0 4px}
+.barra i{display:block;height:100%;background:var(--verde)}
+.barraPiano{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.segmenti{display:inline-flex;background:#E4E9E3;border-radius:10px;padding:3px}
+.segmenti button{border:0;background:none;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--tenue);cursor:pointer}
+.segmenti button.su{background:#fff;color:var(--inchiostro);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tasto{border:0;border-radius:12px;background:var(--verde);color:#fff;font-weight:700;padding:12px 18px;min-height:46px;cursor:pointer}
+.tasto:active{background:var(--verdeScuro)}
+.tasto:disabled{opacity:.45}
+.tasto.chiaro{background:var(--verdeChiaro);color:var(--verdeScuro)}
+.tasto.chiaro.rosso{background:#F8E5E3;color:var(--rosso)}
+.tasto.piccolo{padding:9px 14px;min-height:40px;font-size:14px}
+.tasto.largo{display:block;width:100%;margin:0 0 8px;text-align:left}
+.tasto small{font-weight:500;opacity:.8;margin-left:6px}
+.tasti{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.tasti .tasto{flex:1 1 140px}
+.link{background:none;border:0;padding:4px 0;color:var(--verdeScuro);font-weight:600;text-decoration:underline;cursor:pointer}
+.filtri{margin-bottom:12px}
+.filtriRiga{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px}
+select,input:not([type=checkbox]):not([type=radio]),textarea{width:100%;border:1px solid #CAD3CC;border-radius:10px;background:#fff;padding:11px 12px;min-height:46px;margin-bottom:8px}
+textarea{min-height:70px}
+.modulo label,.foglio label,.soloCampo{display:block;font-size:13.5px;font-weight:600;color:var(--tenue)}
+.modulo label input,.modulo label select,.foglio label input,.foglio label textarea,.soloCampo select{margin-top:4px;font-weight:400;color:var(--inchiostro)}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.materiaTrova summary{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:4px 0 6px;min-height:40px}
+.materiaTrova summary::-webkit-details-marker{display:none}
+.materiaTrova summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--tenue);border-bottom:2px solid var(--tenue);transform:rotate(45deg);margin:0 6px 4px auto}
+.materiaTrova[open] summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+.materiaTrova summary .materia{font-size:14px;padding:3px 11px}
+.tutti{display:block;margin:0 0 4px}
+.mettiBarra{position:fixed;left:0;right:0;bottom:var(--sotto);z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#fff;border-top:1px solid var(--riga);box-shadow:0 -4px 14px rgba(0,0,0,.07);transform:translateY(130%);transition:transform .2s}
+.mettiBarra.su{transform:none}
+.sotto{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--riga);padding-bottom:env(safe-area-inset-bottom)}
+.sotto button{position:relative;border:0;background:none;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--tenue);cursor:pointer}
+.sotto svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sotto button.su{color:var(--verde)}
+.sotto button.su::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--verde)}
+.pallino{position:absolute;top:8px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--rosso);color:#fff;font-size:11px;line-height:18px}
+.persona{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--riga);padding:6px 0}
+.persona:first-of-type{border-top:0}
+.installa{background:var(--verdeChiaro);box-shadow:none}
+.benvenuto{text-align:center;padding-top:calc(40px + env(safe-area-inset-top))}
+.benvenuto h1{margin:10px 0 4px;font-size:30px}
+.benvenuto>p{color:var(--tenue);max-width:420px;margin:0 auto 18px}
+.benvenuto .carta{text-align:left;max-width:420px;margin:0 auto 14px}
+.marchioGrande{width:76px;height:76px;margin:0 auto;border-radius:22px;background:var(--verde);display:grid;place-items:center}
+.marchioGrande svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+.velo{position:fixed;inset:0;z-index:20;background:rgba(20,30,25,.38);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
+.velo.aperto{opacity:1}
+.foglio{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .2s}
+.velo.aperto .foglio{transform:none}
+.maniglia{width:40px;height:4px;border-radius:2px;background:#CAD3CC;margin:2px auto 10px}
+.foglio h2{font-size:18px;margin:0 0 8px}
+.errore{color:var(--rosso);font-weight:600;margin:0}
+.errore:empty{display:none}
+.scelte{display:grid;gap:10px}
+.scelta{display:grid !important;grid-template-columns:28px 1fr;gap:6px;align-items:start;border:1px solid var(--riga);border-radius:12px;padding:10px;color:var(--inchiostro) !important;font-weight:400 !important}
+.scelta input[type=radio]{width:20px;height:20px;margin:3px 0 0;accent-color:var(--verde)}
+.scelta b{color:var(--inchiostro)}
+.scelta small{display:block;color:var(--tenue);margin-top:2px}
+.scelta input[type=date]{margin:6px 0 0}
+.fattoRiga{display:flex !important;align-items:center;gap:6px;border:0;grid-template-columns:none}
+.avviso{position:fixed;left:12px;right:12px;bottom:calc(var(--sotto) + 12px);z-index:30;max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1E2A24;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.avviso button{background:none;border:0;color:#9FE0BF;font-weight:700;padding:6px;cursor:pointer}
+@media (min-width:760px){main{padding-top:20px}.velo{align-items:center}.foglio{border-radius:18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Per usare Studio serve JavaScript.</noscript>
+<script>
+/* IL CATALOGO DEGLI ARGOMENTI: quelli tipici di ogni classe, presi dalle Indicazioni nazionali (primo ciclo: 2012 e
+   le nuove del D.M. 221/2025, in vigore dalle prime classi nel 2026/27; licei: Indicazioni 2010; tecnici e professionali:
+   Linee guida) e dai libri di testo piu' usati. Sono PROPOSTE: ogni scuola e ogni insegnante ha il suo programma, e il
+   piano si corregge a mano. Le materie della superiore si scelgono per indirizzo (MATERIE_INDIRIZZO_STUDIO). */
+const CATALOGO_STUDIO = {
+"primaria-1":{
+ "Italiano":"Le vocali e le consonanti; Lo stampato maiuscolo e minuscolo; Il corsivo; Sillabe e parole; Digrammi e trigrammi (gn, gl, sc, chi, che); Le doppie; L'apostrofo; Leggere e capire una frase; Raccontare un'esperienza in ordine",
+ "Matematica":"I numeri fino a 20; Contare in avanti e indietro; Maggiore, minore, uguale; Unità e decine; L'addizione; La sottrazione; Le forme geometriche; Sopra, sotto, destra, sinistra; Semplici problemi con i disegni",
+ "Inglese":"I saluti; I colori; I numeri fino a 10; Gli animali; La famiglia; Gli oggetti della scuola",
+ "Storia":"Prima, adesso, dopo; La giornata e la settimana; I mesi e le stagioni; La mia storia personale; Le tracce del passato",
+ "Geografia":"Dentro e fuori, vicino e lontano; I percorsi; Gli spazi della casa e della scuola; Mappe semplici",
+ "Scienze":"I cinque sensi; Esseri viventi e non viventi; Le piante; Gli animali; L'acqua; I materiali degli oggetti",
+ "Tecnologia ed Educazione civica":"Gli oggetti di uso comune; Il computer e le sue parti; Le regole della classe; Rispetto e amicizia"},
+"primaria-2":{
+ "Italiano":"Le difficoltà ortografiche (ce/cie, ge/gie, qu/cu/cqu); L'accento; La punteggiatura; Il nome: comune e proprio, maschile e femminile, singolare e plurale; L'articolo; L'aggettivo qualificativo; Il verbo: passato, presente, futuro; La frase minima; Il racconto: inizio, svolgimento, fine; Descrivere persone e animali",
+ "Matematica":"I numeri fino a 100; Unità, decine e centinaia; Addizioni e sottrazioni in colonna con il cambio; La moltiplicazione; Le tabelline; Introduzione alla divisione; Problemi con le quattro operazioni; Linee rette, curve e spezzate; La simmetria; Misurare con unità non convenzionali; Grafici e tabelle semplici",
+ "Inglese":"Il corpo; I vestiti; Il cibo; I giorni della settimana; I numeri fino a 20; La casa",
+ "Storia":"Successione e contemporaneità; La durata; L'orologio; Il calendario; Le fonti; La storia della mia famiglia",
+ "Geografia":"I punti di riferimento; Reticoli e coordinate; Pianta e mappa; Gli ambienti: mare, montagna, collina, pianura; Elementi naturali e costruiti dall'uomo",
+ "Scienze":"Solido, liquido, gassoso; Il ciclo dell'acqua; Le parti della pianta; Come si nutrono e si muovono gli animali; Osservare e sperimentare",
+ "Tecnologia ed Educazione civica":"I materiali e le loro proprietà; Usare bene il computer; Le regole per stare insieme; La raccolta differenziata"},
+"primaria-3":{
+ "Italiano":"La fiaba e la favola; Il mito e la leggenda; Il testo descrittivo; Il testo regolativo; Nomi primitivi, derivati, alterati, composti; Gli aggettivi; I verbi essere e avere; Le coniugazioni e il modo indicativo; Soggetto e predicato; Le espansioni della frase; Il riassunto",
+ "Matematica":"I numeri fino a 1000 e oltre; Il valore posizionale delle cifre; Le quattro operazioni in colonna; Moltiplicare e dividere per 10, 100, 1000; Le frazioni; I numeri decimali (introduzione); Problemi: dati e domande; Gli angoli; Poligoni e non poligoni; Il perimetro; Misure di lunghezza, peso e capacità; Indagini e grafici",
+ "Inglese":"Le materie scolastiche; L'ora; I mesi e le stagioni; Il tempo atmosferico; I verbi like, have got, can; Descrivere una persona",
+ "Storia":"Le fonti e il lavoro dello storico; L'origine della Terra; L'origine della vita; I dinosauri; La comparsa dell'uomo; Il Paleolitico; Il Neolitico; L'età dei metalli",
+ "Geografia":"Il geografo e i suoi strumenti; I punti cardinali e la bussola; Le carte geografiche e la scala; La montagna; La collina; La pianura; Fiumi e laghi; Il mare",
+ "Scienze":"Il metodo scientifico; La materia; Aria, acqua, suolo; Le piante: classificazione e fotosintesi; Animali vertebrati e invertebrati; Le catene alimentari; Gli ecosistemi",
+ "Tecnologia ed Educazione civica":"Strumenti e macchine semplici; Il coding con i blocchi; I diritti dei bambini; L'educazione stradale"},
+"primaria-4":{
+ "Italiano":"Il racconto realistico e fantastico; La poesia: rima, strofa, similitudine, metafora; Il testo informativo; La lettera e il diario; Le parti del discorso; I pronomi; Il verbo: modi finiti e indefiniti; Preposizioni, congiunzioni, avverbi; Il complemento oggetto e i complementi indiretti; Riassunto e sintesi",
+ "Matematica":"Migliaia e milioni; Le proprietà delle quattro operazioni; Divisioni con due cifre al divisore; Multipli e divisori; Frazioni proprie, improprie, apparenti, equivalenti; Frazioni decimali e numeri decimali; Operazioni con i decimali; Il sistema metrico decimale; Triangoli e quadrilateri; Perimetro e area; Moda, media e probabilità",
+ "Inglese":"La routine quotidiana; Il presente semplice; La città e i suoi luoghi; I mestieri; Le preposizioni di luogo; Il denaro e fare acquisti",
+ "Storia":"Le civiltà dei fiumi: Sumeri, Babilonesi, Assiri; Gli Egizi; Gli Ittiti e gli Ebrei; Le civiltà dell'Indo e della Cina; Le civiltà del mare: Fenici e Cretesi; I Micenei",
+ "Geografia":"Il clima e i suoi elementi; Le fasce climatiche; L'Italia fisica: monti, fiumi, laghi, coste; I climi d'Italia; Primario, secondario, terziario; Popolazione e città",
+ "Scienze":"Il calore e la temperatura; Luce e suono (introduzione); La cellula; I regni dei viventi; Funghi e batteri; Le piante; La classificazione degli animali; Ecosistemi e catene alimentari",
+ "Tecnologia ed Educazione civica":"Le fonti di energia; Il disegno tecnico (introduzione); Internet sicuro; La Costituzione: i principi fondamentali"},
+"primaria-5":{
+ "Italiano":"Il testo argomentativo; Il testo espositivo; Il giallo, l'avventura, la fantascienza; La poesia; La relazione; Le parti del discorso (ripasso); Il verbo: forma attiva, passiva, riflessiva; L'analisi logica; Introduzione all'analisi del periodo; Prepararsi alla scuola media",
+ "Matematica":"Oltre il milione; I numeri relativi (introduzione); Le potenze; Le espressioni; I criteri di divisibilità; Frazioni e percentuali; Problemi con le frazioni; Le misure: lunghezza, massa, capacità, tempo, valore; I poligoni regolari; Cerchio e circonferenza; L'area dei poligoni; I solidi; Statistica e probabilità",
+ "Inglese":"Il passato del verbo to be; Il presente progressivo; Hobby e sport; Paesi e nazionalità; Descrivere luoghi; La data e i numeri ordinali",
+ "Storia":"I Greci: le poleis, Atene e Sparta; Alessandro Magno e l'ellenismo; I popoli italici; Gli Etruschi; Roma: monarchia, repubblica, impero; Il cristianesimo; La caduta dell'Impero romano d'Occidente",
+ "Geografia":"L'Italia politica: le regioni; Le regioni del Nord; Le regioni del Centro; Le regioni del Sud e le isole; Lo Stato italiano e l'Unione europea; L'Italia nel mondo",
+ "Scienze":"Cellule, tessuti, organi, apparati; L'apparato digerente; L'apparato respiratorio; L'apparato circolatorio; Scheletro e muscoli; Il sistema nervoso e i sensi; L'energia; L'universo e il sistema solare",
+ "Tecnologia ed Educazione civica":"L'energia e il risparmio; Il coding; La Costituzione italiana; Lo Stato e i suoi organi"},
+"media-1":{
+ "Italiano":"Fonologia e ortografia; Il nome e l'articolo; L'aggettivo; Il verbo; Il testo narrativo; Fiaba e favola; Il mito; L'epica: Iliade e Odissea; Il testo descrittivo; Il riassunto",
+ "Storia":"Il metodo storico e le fonti; La caduta dell'Impero romano; I regni romano-barbarici; L'Impero bizantino; Gli Arabi e l'Islam; Carlo Magno e il Sacro Romano Impero; Il feudalesimo; La rinascita dopo il Mille; Comuni, Impero e Chiesa; Le crociate",
+ "Geografia":"Gli strumenti del geografo; Il clima; I paesaggi d'Europa; Rilievi, pianure, fiumi e laghi d'Europa; La popolazione; Le città; Agricoltura, industria e servizi; L'Italia",
+ "Matematica":"Gli insiemi; Il sistema di numerazione; Le quattro operazioni e le proprietà; Le potenze; Le espressioni; Multipli e divisori, MCD e mcm; Le frazioni; Punto, retta, piano; Segmenti e angoli; I triangoli; I poligoni",
+ "Scienze":"Il metodo scientifico; La materia e i suoi stati; Calore e temperatura; Aria, acqua e suolo; La cellula; I viventi e la classificazione; Le piante; Animali invertebrati e vertebrati",
+ "Inglese":"Il verbo to be; Have got; Pronomi personali e aggettivi possessivi; Il presente semplice; Gli avverbi di frequenza; La famiglia e la casa; La routine; Can",
+ "Seconda lingua":"Saluti e presentazioni; L'alfabeto e i numeri; Articoli e nomi; I verbi essere e avere; Il presente dei verbi regolari; La famiglia e la scuola",
+ "Tecnologia":"I materiali: legno, carta, metalli, plastica, vetro; Strumenti e costruzioni geometriche del disegno tecnico; Il ciclo dei rifiuti; Il computer e il coding",
+ "Arte e Musica":"Gli elementi del linguaggio visivo; L'arte preistorica ed egizia; L'arte greca e romana; Il suono e la notazione musicale"},
+"media-2":{
+ "Italiano":"Il pronome; Avverbio, preposizione, congiunzione; L'analisi logica: soggetto, predicato, complementi; Lettera, diario, autobiografia; Il testo espositivo; Il testo poetico; Dante, Petrarca, Boccaccio; Ariosto e Tasso; Goldoni; Il testo argomentativo (introduzione)",
+ "Storia":"La crisi del Trecento; Signorie e Stati regionali; Umanesimo e Rinascimento; Le scoperte geografiche; Riforma protestante e Controriforma; Le monarchie nazionali; Il Seicento e la rivoluzione scientifica; L'assolutismo; L'Illuminismo; Le rivoluzioni inglese, americana e francese; Napoleone",
+ "Geografia":"L'Unione europea; Gli Stati dell'Europa occidentale; Gli Stati dell'Europa settentrionale; Gli Stati dell'Europa centrale e orientale; Gli Stati dell'Europa mediterranea",
+ "Matematica":"Le operazioni con le frazioni; I numeri decimali; La radice quadrata; Rapporti e proporzioni; Proporzionalità diretta e inversa; La percentuale; L'area dei poligoni; Il teorema di Pitagora; La similitudine; La statistica",
+ "Scienze":"L'organizzazione del corpo umano; L'apparato locomotore; Apparato digerente e alimentazione; L'apparato respiratorio; L'apparato circolatorio; L'apparato escretore; Atomi, molecole, elementi, composti; Le reazioni chimiche; Il moto e le forze",
+ "Inglese":"Il presente progressivo; Il passato di to be; Il passato semplice dei verbi regolari e irregolari; Comparativi e superlativi; Some, any, much, many; Il futuro con going to; Cibo e negozi; Vacanze e viaggi",
+ "Seconda lingua":"Il presente dei verbi irregolari; Il passato prossimo; La routine; Il cibo; La città; Descrivere persone",
+ "Tecnologia":"Agricoltura e alimentazione; Le abitazioni e l'edilizia; Le proiezioni ortogonali; Il coding e il pensiero computazionale",
+ "Latino (dove si fa)":"L'alfabeto e la pronuncia; Le parole latine nell'italiano; La prima declinazione; Il presente del verbo sum; La prima coniugazione",
+ "Arte e Musica":"L'arte romanica e gotica; Il Rinascimento; Il Barocco; La musica nel Medioevo e nel Rinascimento; La musica barocca"},
+"media-3":{
+ "Italiano":"L'analisi del periodo: principale, coordinate, subordinate; Le subordinate: oggettiva, soggettiva, causale, temporale, finale, relativa; Il testo argomentativo; Foscolo, Leopardi, Manzoni; Verga e il Verismo; Pascoli e D'Annunzio; Ungaretti, Montale, Saba; Pirandello e Svevo; La letteratura della guerra e della Resistenza; La prova scritta dell'esame",
+ "Storia":"La Restaurazione e i moti; Il Risorgimento e l'Unità d'Italia; La seconda rivoluzione industriale; L'Italia dopo l'Unità; L'imperialismo; La Prima guerra mondiale; La Rivoluzione russa; Fascismo, nazismo, stalinismo; La Seconda guerra mondiale; La Shoah e la Resistenza; La Repubblica e la Costituzione; La guerra fredda; La decolonizzazione; Il mondo di oggi",
+ "Geografia":"Il pianeta e i continenti; L'Asia; L'Africa; L'America; L'Oceania; La globalizzazione; Sviluppo e sottosviluppo; Ambiente e cambiamenti climatici",
+ "Matematica":"I numeri relativi; Monomi e polinomi; Le equazioni di primo grado; Il piano cartesiano; Proporzionalità diretta e inversa come funzioni; La probabilità; Circonferenza e cerchio; Poligoni inscritti e circoscritti; Superficie e volume dei solidi; Prisma, piramide, cilindro, cono, sfera",
+ "Scienze":"Il sistema nervoso; Gli organi di senso; Il sistema endocrino; La riproduzione; La genetica e il DNA; L'evoluzione; La struttura interna della Terra; Vulcani e terremoti; L'universo e il sistema solare; Elettricità e magnetismo; L'energia",
+ "Inglese":"Il present perfect; Il futuro: will e present continuous; Il condizionale e il primo periodo ipotetico; Il passivo (introduzione); Must, have to, should; L'ambiente; La tecnologia; Prepararsi alla prova INVALSI",
+ "Seconda lingua":"L'imperfetto; Il futuro; L'imperativo; I pronomi complemento; Parlare di progetti e di esperienze",
+ "Tecnologia":"Fonti di energia rinnovabili e non rinnovabili; L'elettricità; Le centrali elettriche; Le assonometrie; Internet e la sicurezza in rete",
+ "Latino (dove si fa)":"La seconda declinazione; Gli aggettivi della prima classe; Il presente delle quattro coniugazioni; Semplici frasi da tradurre",
+ "Arte e Musica":"Neoclassicismo e Romanticismo; Impressionismo e Postimpressionismo; Le avanguardie del Novecento; La musica dell'Ottocento e del Novecento",
+ "Esame":"Il colloquio orale e i collegamenti fra le materie; La prova di matematica; Le prove INVALSI"}
+};
+/* la superiore: una lista per materia e per classe; ogni indirizzo dice quali materie ha e in quali classi */
+const MATERIE_SUP_STUDIO = {
+ "Italiano":{1:"Fonologia e morfologia; L'analisi logica; Il testo narrativo: narratore, personaggi, tempo e spazio; Novella, racconto, romanzo; L'epica: Iliade, Odissea, Eneide; Il riassunto; Il testo espositivo; Lettura di un romanzo",
+  2:"L'analisi del periodo; Il testo poetico: metrica e figure retoriche; Leggere e commentare una poesia; I Promessi sposi; Il teatro; Il testo argomentativo; Le origini della letteratura italiana (introduzione)",
+  3:"La poesia religiosa e la scuola siciliana; Il Dolce stil novo; Dante: vita e opere; Divina Commedia: Inferno; Petrarca e il Canzoniere; Boccaccio e il Decameron; L'Umanesimo; Machiavelli e Ariosto; Tasso; Le tipologie della prima prova",
+  4:"Divina Commedia: Purgatorio; Il Barocco e Galileo; L'Arcadia; L'Illuminismo: Parini, Goldoni, Alfieri; Foscolo; Il Romanticismo; Manzoni; Leopardi",
+  5:"Divina Commedia: Paradiso; Positivismo, Naturalismo e Verismo: Verga; Il Decadentismo: Pascoli e D'Annunzio; Le avanguardie e il Futurismo; Svevo; Pirandello; Ungaretti; Montale; Saba; Neorealismo e secondo Novecento; Calvino, Pasolini, Primo Levi; La prima prova dell'esame di Stato"},
+ "Storia":{1:"Le fonti e il metodo storico; La preistoria; Le civiltà del Vicino Oriente; La Grecia: Atene e Sparta; Le guerre persiane; Pericle e la guerra del Peloponneso; Alessandro Magno e l'ellenismo; L'Italia preromana e Roma delle origini; La Repubblica romana; Geografia: popolazione, risorse, ambiente",
+  2:"La crisi della Repubblica romana; Cesare e Augusto; L'Impero romano; Il cristianesimo; La crisi del III secolo; La fine dell'Impero d'Occidente; I regni romano-barbarici; L'Impero bizantino; L'Islam; Carlo Magno; Geografia: globalizzazione, sviluppo, migrazioni",
+  3:"L'Europa dopo il Mille; Comuni, Impero e Papato; Le crociate; La crisi del Trecento; Signorie e Stati regionali; Le monarchie nazionali; Umanesimo e Rinascimento; Le scoperte geografiche; Riforma e Controriforma; Carlo V e Filippo II",
+  4:"Il Seicento e la guerra dei Trent'anni; L'assolutismo; La rivoluzione inglese; L'Illuminismo; La rivoluzione americana; La rivoluzione francese; Napoleone; La Restaurazione; Il Risorgimento; L'Unità d'Italia; La seconda rivoluzione industriale",
+  5:"La società di massa; L'età giolittiana; La Prima guerra mondiale; La Rivoluzione russa; Il fascismo; La crisi del 1929; Il nazismo; La Seconda guerra mondiale; La Shoah; La Resistenza e la nascita della Repubblica; La Costituzione; La guerra fredda; La decolonizzazione; L'Italia repubblicana; L'Unione europea; Il mondo dopo il 1989"},
+ "Matematica":{1:"Numeri naturali, interi e razionali; Operazioni e potenze; Monomi e polinomi; I prodotti notevoli; La scomposizione in fattori; Le frazioni algebriche; Equazioni di primo grado; Disequazioni di primo grado; Geometria euclidea: enti, assiomi, triangoli; Statistica: dati e grafici",
+  2:"I sistemi lineari; Numeri reali e radicali; Il piano cartesiano e la retta; Equazioni di secondo grado; Disequazioni di secondo grado; Parallelogrammi e trapezi; La circonferenza; Equivalenza e teorema di Pitagora; La similitudine; La probabilità",
+  3:"Equazioni e disequazioni con valore assoluto e irrazionali; Le funzioni; La retta; La parabola; La circonferenza nel piano cartesiano; Ellisse e iperbole; Successioni e progressioni; Statistica: dispersione e correlazione",
+  4:"Esponenziali e logaritmi; Seno, coseno, tangente; Equazioni goniometriche; Trigonometria: risolvere i triangoli; I numeri complessi; Geometria nello spazio; Calcolo combinatorio; La probabilità",
+  5:"Funzioni e loro proprietà; I limiti; La continuità; Le derivate; Lo studio di funzione; I teoremi del calcolo differenziale; Integrali indefiniti; Integrali definiti e aree; Equazioni differenziali; Distribuzioni di probabilità"},
+ "Inglese":{1:"Present simple e continuous; Past simple; Comparativi e superlativi; Quantifiers; Futuro: will e going to; Lessico: famiglia, scuola, tempo libero; Capire testi semplici; Scrivere una mail informale",
+  2:"Present perfect; Past continuous; Used to; Modal verbs; First and second conditional; Il passivo; Lessico: lavoro, viaggi, ambiente; Preparazione alla certificazione B1",
+  3:"Ripasso grammaticale B1-B2; The Middle Ages: Beowulf; Chaucer and The Canterbury Tales; The Renaissance; Shakespeare: sonnets and plays; Scrivere un testo argomentativo",
+  4:"The Puritan Age and Milton; The rise of the novel: Defoe, Swift; The Augustan Age; Romanticism: Blake, Wordsworth, Coleridge; Keats, Shelley, Byron; Jane Austen; Mary Shelley",
+  5:"The Victorian Age: Dickens; Oscar Wilde and Aestheticism; Modernism: Joyce and Woolf; The War Poets; Orwell; Beckett and postwar drama; Contemporary literature; Preparazione INVALSI B2"},
+ "Inglese (microlingua)":{3:"Ripasso B1-B2; Il linguaggio settoriale dell'indirizzo; Scrivere mail e lettere formali; Il curriculum e il colloquio di lavoro",
+  4:"Leggere testi tecnici dell'indirizzo; Presentare un prodotto o un progetto; Descrivere dati e grafici; La sicurezza sul lavoro",
+  5:"Il mondo del lavoro e l'impresa; Globalizzazione e sostenibilità; Preparazione INVALSI B2; Presentare l'esperienza di PCTO"},
+ "Educazione civica":{0:"La Costituzione; Le istituzioni dello Stato; L'Unione europea; Sviluppo sostenibile e Agenda 2030; Cittadinanza digitale; Educazione finanziaria"},
+ "Latino":{1:"Fonetica e pronuncia; Prima e seconda declinazione; Aggettivi della prima classe; Il verbo sum; Le quattro coniugazioni all'indicativo; I complementi principali; Tradurre frasi e brani semplici",
+  2:"Terza, quarta e quinta declinazione; Aggettivi della seconda classe; Comparativi e superlativi; I pronomi; Il congiuntivo; Finale, consecutiva, cum narrativo; Participio e ablativo assoluto; Le versioni",
+  3:"Le origini della letteratura latina; Plauto e Terenzio; Catullo; Cesare; Sallustio; Cicerone; La sintassi dei casi; Le versioni",
+  4:"Lucrezio; Virgilio; Orazio; L'elegia: Tibullo, Properzio, Ovidio; Livio; La sintassi del verbo; Le versioni",
+  5:"Seneca; Lucano e Petronio; Quintiliano e Marziale; Tacito; Giovenale; Apuleio; Agostino e la letteratura cristiana; La sintassi del periodo; Le versioni"},
+ "Greco":{1:"Alfabeto e accenti; La prima declinazione; La seconda declinazione; Il verbo eimi; Il presente attivo e medio-passivo; Gli aggettivi della prima classe",
+  2:"La terza declinazione; Gli aggettivi della seconda classe; L'imperfetto; Il futuro; L'aoristo; Il participio; Le versioni",
+  3:"Omero: Iliade e Odissea; Esiodo; La lirica: Archiloco, Saffo, Alceo; Erodoto; La sintassi; Le versioni",
+  4:"La tragedia: Eschilo, Sofocle, Euripide; La commedia: Aristofane; Tucidide; L'oratoria: Lisia e Demostene; Platone; Le versioni",
+  5:"L'ellenismo; Menandro; Callimaco, Teocrito, Apollonio Rodio; Polibio; Plutarco; Luciano; Le versioni e la seconda prova"},
+ "Filosofia":{3:"I presocratici; I sofisti e Socrate; Platone; Aristotele; Le filosofie ellenistiche; Agostino; La Scolastica e Tommaso d'Aquino",
+  4:"Umanesimo e Rinascimento; La rivoluzione scientifica e Galileo; Cartesio; Spinoza e Leibniz; L'empirismo: Locke e Hume; L'Illuminismo; Kant; L'idealismo: Fichte, Schelling, Hegel",
+  5:"Schopenhauer; Kierkegaard; Marx; Il Positivismo; Nietzsche; Freud e la psicoanalisi; Bergson; L'esistenzialismo: Heidegger e Sartre; Wittgenstein e Popper; Hannah Arendt"},
+ "Fisica":{1:"Grandezze fisiche e misura; Gli errori di misura; I vettori; Le forze; L'equilibrio dei solidi; L'equilibrio dei fluidi",
+  2:"Il moto rettilineo; Il moto nel piano; I principi della dinamica; Lavoro ed energia; Temperatura e calore; L'ottica geometrica",
+  3:"La dinamica; Quantità di moto e urti; La dinamica rotazionale; La gravitazione; La fluidodinamica; Il primo principio della termodinamica",
+  4:"Il secondo principio della termodinamica; Onde e suono; La luce; Cariche ed elettrostatica; Il campo elettrico; La corrente elettrica e i circuiti",
+  5:"Il campo magnetico; L'induzione elettromagnetica; Le equazioni di Maxwell e le onde elettromagnetiche; La relatività ristretta; La fisica quantistica; La fisica nucleare"},
+ "Scienze naturali":{1:"Il metodo scientifico; La materia e le sue trasformazioni; La Terra nel sistema solare; L'atmosfera; L'idrosfera; Minerali e rocce (introduzione)",
+  2:"Le biomolecole; La cellula; Mitosi e meiosi; La genetica di Mendel; L'evoluzione; La classificazione dei viventi; Atomi e tavola periodica",
+  3:"I legami chimici; La nomenclatura dei composti; Reazioni chimiche e mole; Il DNA e la sintesi proteica; La genetica molecolare; Tessuti e apparati del corpo umano",
+  4:"Le soluzioni; Velocità ed equilibrio chimico; Acidi e basi; Le ossidoriduzioni; Apparati e sistemi del corpo umano; Minerali e rocce",
+  5:"Chimica organica: idrocarburi e gruppi funzionali; Le biomolecole; Il metabolismo; Le biotecnologie; La tettonica delle placche; Vulcani e terremoti; Atmosfera e clima"},
+ "Disegno e storia dell'arte":{1:"L'arte preistorica; L'arte egizia e del Vicino Oriente; L'arte greca; L'arte etrusca e romana; Costruzioni geometriche e proiezioni ortogonali",
+  2:"L'arte paleocristiana e bizantina; Il Romanico; Il Gotico; Giotto; Proiezioni e assonometria",
+  3:"Brunelleschi, Donatello, Masaccio; Piero della Francesca; Botticelli; Leonardo, Michelangelo, Raffaello; Il Rinascimento a Venezia; La prospettiva",
+  4:"Il Manierismo; Caravaggio, Bernini, Borromini; Il Settecento; Il Neoclassicismo: Canova e David; Il Romanticismo",
+  5:"Il Realismo; L'Impressionismo; Il Postimpressionismo; L'Art Nouveau; Le avanguardie: Espressionismo, Cubismo, Futurismo, Astrattismo, Dadaismo, Surrealismo; L'architettura del Novecento; L'arte contemporanea"},
+ "Scienze umane":{1:"Che cos'è la psicologia; La percezione; La memoria; L'apprendimento; L'educazione nell'antichità",
+  2:"Pensiero e intelligenza; Emozioni e motivazione; La comunicazione; L'educazione nel Medioevo",
+  3:"Antropologia: cultura e culture; La nascita della sociologia; La psicologia dello sviluppo; La pedagogia dall'Umanesimo al Seicento",
+  4:"Antropologia: religione e parentela; Sociologia: istituzioni e devianza; La psicologia sociale; Rousseau, Pestalozzi, Froebel",
+  5:"Globalizzazione, welfare e multiculturalità; Le scuole nuove: Dewey e Montessori; La pedagogia del Novecento; L'educazione inclusiva; La seconda prova dell'esame"},
+ "Diritto ed economia":{1:"Le norme giuridiche; Le fonti del diritto; Persone fisiche e giuridiche; Lo Stato e i suoi elementi; La Costituzione: i principi fondamentali; I soggetti dell'economia; Bisogni, beni e servizi",
+  2:"Il Parlamento; Il Governo; Il Presidente della Repubblica; La Magistratura; Regioni ed enti locali; L'Unione europea; Il mercato e la moneta; Il sistema economico"},
+ "Diritto ed economia politica":{3:"Persone e beni; I diritti reali; Le obbligazioni; I contratti; Il mercato: domanda e offerta",
+  4:"L'imprenditore e l'impresa; Le società; Il diritto del lavoro; La moneta e le banche; Il reddito nazionale",
+  5:"Lo Stato e gli organi costituzionali; La pubblica amministrazione; L'Unione europea e il diritto internazionale; La finanza pubblica; Il bilancio dello Stato; Le imposte"},
+ "Economia aziendale":{1:"L'azienda e i suoi elementi; Calcoli percentuali e proporzionali; Il riparto; La compravendita e la fattura; L'IVA; I mezzi di pagamento",
+  2:"Interesse e sconto; Le cambiali; I documenti della compravendita; La gestione aziendale; Il patrimonio; Il reddito",
+  3:"L'organizzazione aziendale; La contabilità generale e la partita doppia; Le operazioni di gestione; Le scritture di assestamento; Il bilancio d'esercizio (introduzione)",
+  4:"Società di persone e di capitali; Le scritture delle società; Il bilancio d'esercizio; Il marketing; La gestione delle risorse umane",
+  5:"L'analisi di bilancio per indici; La contabilità gestionale: costi e decisioni; Pianificazione e budget; Il business plan; Le imprese industriali; La seconda prova dell'esame"},
+ "Informatica":{1:"Hardware e software; Il sistema operativo; Testi e fogli di calcolo; Internet e la sicurezza; Algoritmi e diagrammi di flusso",
+  2:"Variabili, selezione e cicli; Le funzioni; Gli array; Fogli di calcolo avanzati; Introduzione alle basi di dati",
+  3:"Un linguaggio di programmazione (C, Python o Java); Le strutture dati; La programmazione a oggetti; Le reti: concetti di base",
+  4:"Basi di dati e linguaggio SQL; Il web: HTML e CSS; La programmazione web lato server; Reti e protocolli",
+  5:"Progettare una base di dati; Applicazioni web complete; La sicurezza informatica; Sistemi distribuiti e cloud; La seconda prova dell'esame"},
+ "Scienze integrate (chimica)":{1:"La materia e gli stati di aggregazione; Miscugli e sostanze pure; Le leggi dei gas; L'atomo; La tavola periodica",
+  2:"I legami chimici; La nomenclatura; Le reazioni e la mole; Le soluzioni; Acidi e basi"},
+ "Geografia":{0:"Territorio e paesaggio; Popolazione e migrazioni; Risorse e sviluppo sostenibile; L'economia globale; I continenti"},
+ "Seconda lingua":{1:"Presentarsi; Articoli, nomi, aggettivi; Il presente; La famiglia e la casa; Il tempo libero",
+  2:"Il passato; Il futuro; Viaggi e città; Esprimere opinioni; La certificazione A2",
+  3:"Ripasso grammaticale B1; Civiltà e letteratura delle origini; Scrivere lettere e mail",
+  4:"Letteratura e civiltà dal Seicento all'Ottocento; Il testo argomentativo; La certificazione B1",
+  5:"Letteratura e civiltà del Novecento; L'attualità; La certificazione B2"},
+ "Discipline artistiche":{1:"Il segno e la linea; Il colore; La composizione; Tecniche grafiche e pittoriche; Il disegno dal vero",
+  3:"Progettare un elaborato; Le tecniche dell'indirizzo; Il portfolio; La seconda prova dell'esame"},
+ "Rappresentazione grafica":{1:"Strumenti e norme del disegno; Costruzioni geometriche; Le proiezioni ortogonali; L'assonometria; Il disegno con il CAD"},
+ "Laboratorio di indirizzo":{0:"La sicurezza in laboratorio; Strumenti e materiali dell'indirizzo; Esercitazioni pratiche; Dal progetto al prodotto; PCTO e stage"}
+};
+/* [materia, dalla classe, alla classe]; la lista con il numero piu' vicino sotto la classe vale (0 = per tutte) */
+const BASE_SUP_STUDIO = [["Italiano",1,5],["Storia",1,5],["Matematica",1,5],["Educazione civica",1,5]];
+const MATERIE_INDIRIZZO_STUDIO = {
+ "Liceo scientifico":[["Inglese",1,5],["Latino",1,5],["Fisica",1,5],["Scienze naturali",1,5],["Disegno e storia dell'arte",1,5],["Filosofia",3,5]],
+ "Liceo classico":[["Inglese",1,5],["Latino",1,5],["Greco",1,5],["Scienze naturali",1,5],["Filosofia",3,5],["Fisica",3,5],["Disegno e storia dell'arte",3,5]],
+ "Liceo linguistico":[["Inglese",1,5],["Seconda lingua",1,5],["Latino",1,2],["Scienze naturali",1,5],["Filosofia",3,5],["Fisica",3,5],["Disegno e storia dell'arte",3,5]],
+ "Liceo delle scienze umane":[["Inglese",1,5],["Scienze umane",1,5],["Latino",1,5],["Diritto ed economia",1,2],["Scienze naturali",1,5],["Filosofia",3,5],["Fisica",3,5],["Disegno e storia dell'arte",3,5]],
+ "Liceo artistico":[["Inglese",1,5],["Disegno e storia dell'arte",1,5],["Discipline artistiche",1,5],["Scienze naturali",1,2],["Filosofia",3,5],["Fisica",3,5]],
+ "Istituto tecnico economico":[["Inglese",1,2],["Inglese (microlingua)",3,5],["Economia aziendale",1,5],["Diritto ed economia",1,2],["Diritto ed economia politica",3,5],["Informatica",1,2],["Seconda lingua",1,5],["Geografia",1,2],["Scienze integrate (chimica)",1,2]],
+ "Istituto tecnico tecnologico":[["Inglese",1,2],["Inglese (microlingua)",3,5],["Fisica",1,2],["Scienze integrate (chimica)",1,2],["Scienze naturali",1,2],["Rappresentazione grafica",1,2],["Diritto ed economia",1,2],["Informatica",1,5]],
+ "Istituto professionale":[["Inglese",1,2],["Inglese (microlingua)",3,5],["Diritto ed economia",1,2],["Scienze integrate (chimica)",1,2],["Informatica",1,2],["Laboratorio di indirizzo",1,5]]
+};
+const INDIRIZZI_STUDIO = Object.keys(MATERIE_INDIRIZZO_STUDIO);
+function argomentiDelCatalogo(grado, classe, indirizzo){
+  const out = {};
+  const dividi = t => String(t || "").split(";").map(x => x.trim()).filter(Boolean);
+  if(grado === "primaria" || grado === "media"){
+    const c = CATALOGO_STUDIO[grado + "-" + classe] || {};
+    Object.keys(c).forEach(m => { out[m] = dividi(c[m]); });
+    return out;
+  }
+  if(grado !== "superiore") return out;
+  const cl = Number(classe);
+  BASE_SUP_STUDIO.concat(MATERIE_INDIRIZZO_STUDIO[indirizzo] || MATERIE_INDIRIZZO_STUDIO["Liceo scientifico"]).forEach(r => {
+    if(cl < r[1] || cl > r[2]) return;
+    const liste = MATERIE_SUP_STUDIO[r[0]] || {};
+    const k = Object.keys(liste).map(Number).filter(n => n <= cl).sort((a, b) => b - a)[0];
+    if(k === undefined) return;
+    const nome = r[0] === "Inglese (microlingua)" ? "Inglese" : r[0];
+    out[nome] = (out[nome] || []).concat(dividi(liste[k]));
+  });
+  return out;
+}
+
+/* ==========================================================================
+   STUDIO · l'app per il telefono (31/12/2026)
+   Lo stesso Studio di MAGIMA (patch-10e188), fatto per il telefono e senza bisogno di MAGIMA:
+   - i dati stanno SOLO sul telefono (localStorage), anche senza internet;
+   - con MAGIMA ci si scambia un file: «Prendi da MAGIMA» e «Manda a MAGIMA» (la regola per unire e' fondiStudio,
+     uguale a quella di MAGIMA: vince la modifica piu' recente di ogni argomento, i tolti restano tolti);
+   - il piano si manda con la posta o le app del telefono (condividi).
+   Il catalogo degli argomenti (catalogo.js) e' lo stesso di MAGIMA.
+   ========================================================================== */
+const CHIAVE = "magima-studio-v1";
+const VERSIONE_APP = "1.0 · 31/12/2026";
+const GRADI = [{k:"primaria", et:"Scuola primaria (elementare)", classi:5}, {k:"media", et:"Scuola media", classi:3},
+  {k:"superiore", et:"Scuola superiore", classi:5}];
+const COLORI = ["#DCE8F5", "#DDEFD9", "#FBF0D4", "#F3DDE6", "#E4DFF3", "#D8EFEC", "#F5E3D3", "#E6E9EE"];
+const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+
+let D = leggi();
+let parte = "oggi", modo = "settimana", cerca = "", scelti = new Set(), trovaScuola = null, aperte = new Set(), richiestaInstalla = null;
+
+/* ---------- i dati ---------- */
+function leggi(){
+  try{ const d = JSON.parse(localStorage.getItem(CHIAVE) || "null"); if(d && Array.isArray(d.persone)) return d; }catch(e){}
+  return {versione:1, persone:[], scelta:null};
+}
+function salva(){ localStorage.setItem(CHIAVE, JSON.stringify(D)); }
+function istantanea(){ return JSON.stringify(D); }
+function persona(){ return D.persone.find(p => p.id === D.scelta) || D.persone[0] || null; }
+function studioDi(p){ if(!p.studio) p.studio = {}; if(!Array.isArray(p.studio.argomenti)) p.studio.argomenti = []; if(!Array.isArray(p.studio.tolti)) p.studio.tolti = []; return p.studio; }
+/* id numerici che non si scontrano con quelli di MAGIMA (che sono piccoli): l'ora in millisecondi e un caso */
+let ultimoId = 0;
+function nuovoId(){ let n = Date.now() * 10 + Math.floor(Math.random() * 10); if(n <= ultimoId) n = ultimoId + 1; ultimoId = n; return n; }
+function esc(s){ return String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function iso(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function oggiIso(){ return iso(new Date()); }
+function piuGiorni(s, n){ const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); }
+function giorniFra(a, b){ return Math.round((new Date(a + "T12:00:00") - new Date(b + "T12:00:00")) / 86400000); }
+function dataIt(s){ return s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "–"; }
+function dataBreve(s){ if(!s) return "senza data"; const o = oggiIso(); if(s === o) return "oggi"; if(s === piuGiorni(o, 1)) return "domani"; if(s === piuGiorni(o, -1)) return "ieri";
+  const d = new Date(s + "T12:00:00"); return ["dom","lun","mar","mer","gio","ven","sab"][d.getDay()] + " " + d.getDate() + " " + MESI[d.getMonth()].slice(0, 3); }
+function lunedi(s){ const d = new Date(s + "T12:00:00"); return piuGiorni(s, -((d.getDay() + 6) % 7)); }
+function inizioAnno(o){ o = o || oggiIso(); const y = +o.slice(0, 4), m = +o.slice(5, 7); return m >= 9 ? y : y - 1; }
+function annoScolastico(o){ const y = inizioAnno(o); return y + "/" + String(y + 1).slice(2); }
+function fineAnno(s){ const y = +String((s && s.anno) || annoScolastico()).slice(0, 4) || inizioAnno(); return (y + 1) + "-06-10"; }
+function classeDaEta(nato){ const y = +String(nato || "").slice(0, 4); if(!y) return null; const n = inizioAnno() - y - 5;
+  if(n >= 1 && n <= 5) return {grado:"primaria", classe:n}; if(n >= 6 && n <= 8) return {grado:"media", classe:n - 5}; if(n >= 9 && n <= 13) return {grado:"superiore", classe:n - 8}; return null; }
+function eta(nato){ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(nato || ""))) return null; const o = oggiIso(); let e = +o.slice(0, 4) - +nato.slice(0, 4); if(o.slice(5) < nato.slice(5)) e--; return e; }
+function testoClasse(s){ if(!s || !s.grado) return ""; const n = s.grado === "primaria" ? "elementare" : s.grado === "media" ? "media" : "superiore";
+  return (s.classe ? s.classe + "ª " : "") + n + (s.sezione ? " " + s.sezione : "") + (s.grado === "superiore" && s.indirizzo ? " · " + s.indirizzo : ""); }
+function colore(m){ let h = 0; String(m || "").split("").forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return COLORI[h % COLORI.length]; }
+function gruppi(l){ const g = {}; l.forEach(x => { const m = x.materia || "Altro"; (g[m] = g[m] || []).push(x); }); return g; }
+function ordina(a, b){ return String(a.entro || "9999").localeCompare(String(b.entro || "9999")) || String(a.materia).localeCompare(String(b.materia), "it"); }
+function argomenti(){ const p = persona(); return p ? studioDi(p).argomenti : []; }
+
+/* ---------- unire due copie dello studio (uguale in MAGIMA) ---------- */
+function fondiStudio(mio, loro){
+  mio = mio || {}; loro = loro || {};
+  const tolti = new Map();
+  (mio.tolti || []).concat(loro.tolti || []).forEach(t => { const k = String(t.id); tolti.set(k, Math.max(tolti.get(k) || 0, +t.il || 0)); });
+  const per = new Map(); let nuovi = 0, cambiati = 0;
+  (mio.argomenti || []).forEach(x => per.set(String(x.id), x));
+  (loro.argomenti || []).forEach(y => { const k = String(y.id), x = per.get(k);
+    if(!x){ per.set(k, y); nuovi++; } else if((+y.mod || 0) > (+x.mod || 0)){ per.set(k, y); cambiati++; } });
+  const prima = per.size;
+  const restano = [...per.values()].filter(x => !(tolti.has(String(x.id)) && tolti.get(String(x.id)) >= (+x.mod || 0)));
+  const base = (+loro.modScuola || 0) > (+mio.modScuola || 0) ? loro : mio;
+  const out = {};
+  const altro = base === mio ? loro : mio;
+  ["grado", "classe", "indirizzo", "anno", "sezione", "scuola", "mail", "modScuola"].forEach(k => { if(base[k] !== undefined) out[k] = base[k]; else if(altro[k] !== undefined) out[k] = altro[k]; });
+  out.argomenti = restano; out.tolti = [...tolti.entries()].map(([id, il]) => ({id:isNaN(+id) ? id : +id, il:il})).slice(-500);
+  return {studio:out, nuovi:nuovi, cambiati:cambiati, tolti:prima - restano.length};
+}
+
+/* ---------- disegno ---------- */
+const ICONE = {
+  oggi:'<path d="M4 6.5h16v13H4z"/><path d="M4 10h16M8 4v4M16 4v4"/><path d="M9 14.5l2 2 4-4"/>',
+  piano:'<path d="M5 5h14M5 10h14M5 15h9M5 20h6"/>',
+  trova:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+  io:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+  libro:'<path d="M2.5 5h6a3.5 3.5 0 0 1 3.5 3.5V20a2.5 2.5 0 0 0-2.5-2.5h-7z"/><path d="M21.5 5h-6A3.5 3.5 0 0 0 12 8.5V20a2.5 2.5 0 0 1 2.5-2.5h7z"/>'
+};
+function ico(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONE[k] + '</svg>'; }
+
+function render(){
+  const p = persona(), app = document.getElementById("app");
+  if(!p){ app.innerHTML = benvenuto(); return; }
+  const s = studioDi(p);
+  let h = '<header class="testa"><div class="testaRiga"><span class="marchio">' + ico("libro") + '</span><div class="chi">' +
+    '<button class="nome" type="button" onclick="scegliPersona()" aria-label="Cambia persona">' + esc(p.nome) + (D.persone.length > 1 ? ' <span class="giu">▾</span>' : '') + '</button>' +
+    '<div class="classe">' + esc(s.grado ? testoClasse(s) + " · " + (s.anno || annoScolastico()) : "scegli la scuola") + '</div></div></div></header>';
+  h += '<main id="corpo">' + (installaHtml()) + (parte === "oggi" ? oggiHtml(p, s) : parte === "piano" ? pianoHtml(p, s) : parte === "trova" ? trovaHtml(p, s) : ioHtml(p, s)) + '</main>';
+  const rit = argomenti().filter(x => !x.fatto && x.entro && x.entro < oggiIso()).length;
+  h += '<nav class="sotto" aria-label="Sezioni">' + [["oggi", "Oggi"], ["piano", "Piano"], ["trova", "Trova"], ["io", "Scuola"]].map(([k, t]) =>
+    '<button type="button" class="' + (parte === k ? "su" : "") + '"' + (parte === k ? ' aria-current="page"' : '') + ' onclick="vai(\'' + k + '\')">' + ico(k) + '<span>' + t + '</span>' +
+    (k === "piano" && rit ? '<b class="pallino">' + rit + '</b>' : '') + '</button>').join("") + '</nav>';
+  app.innerHTML = h;
+}
+function vai(k){ parte = k; render(); window.scrollTo(0, 0); }
+
+function benvenuto(){
+  return '<main class="benvenuto"><div class="marchioGrande">' + ico("libro") + '</div><h1>Studio</h1>' +
+    '<p>Il piano di studi dell’anno: gli argomenti della classe, settimana per settimana, da segnare quando sono fatti.</p>' +
+    '<form class="carta modulo" onsubmit="event.preventDefault();primaPersona(this)">' +
+    '<label>Chi studia?<input name="nome" required autocomplete="given-name" placeholder="il nome"></label>' +
+    '<label>Nato il<input name="nato" type="date"></label>' +
+    '<button class="tasto" type="submit">Comincia</button></form>' +
+    '<p class="piccolo">I dati stanno solo su questo telefono. Se hai MAGIMA puoi anche prendere un piano già fatto: ' +
+    '<button class="link" type="button" onclick="prendiFile()">Prendi da MAGIMA</button></p>' +
+    '<input type="file" id="fileMagima" accept=".json,application/json" hidden onchange="leggiFile(this)"></main>';
+}
+function primaPersona(f){
+  const nome = f.nome.value.trim(); if(!nome) return;
+  const p = {id:"p" + nuovoId(), nome:nome, natoIl:f.nato.value || "", studio:{argomenti:[], tolti:[]}};
+  D.persone.push(p); D.scelta = p.id; salva(); parte = "io"; render(); avviso("Ora scegli la scuola e la classe");
+}
+
+/* ---------- oggi ---------- */
+function rigaHtml(x, conMateria){
+  const o = oggiIso(), cl = x.fatto ? "fatto" : x.entro && x.entro < o ? "ritardo" : "";
+  return '<div class="riga ' + cl + '"><label class="spunta"><input type="checkbox"' + (x.fatto ? ' checked' : '') + ' onchange="segna(' + x.id + ',this.checked)" aria-label="Fatto: ' + esc(x.titolo) + '"><i></i></label>' +
+    '<button class="cosa" type="button" onclick="apriArgomento(' + x.id + ')">' + (conMateria !== false ? '<span class="materia" style="background:' + colore(x.materia) + '">' + esc(x.materia || "Altro") + '</span>' : '') +
+    '<span class="titolo">' + esc(x.titolo) + '</span>' + (x.note ? '<span class="nota">' + esc(x.note) + '</span>' : '') + '</button>' +
+    '<span class="quando">' + (x.fatto ? "fatto" : esc(dataBreve(x.entro))) + '</span></div>';
+}
+function oggiHtml(p, s){
+  if(!s.grado) return '<section class="carta vuoto"><h2>Per cominciare</h2><p>Scegli la scuola e la classe: l’app propone gli argomenti di quella classe.</p><button class="tasto" type="button" onclick="vai(\'io\')">Scegli la scuola</button></section>';
+  const o = oggiIso(), dom = piuGiorni(lunedi(o), 6), l = s.argomenti, fatti = l.filter(x => x.fatto).length;
+  const daFare = l.filter(x => !x.fatto).sort(ordina);
+  const rit = daFare.filter(x => x.entro && x.entro < o), sett = daFare.filter(x => x.entro && x.entro >= o && x.entro <= dom);
+  const poi = daFare.filter(x => x.entro && x.entro > dom).slice(0, 5);
+  const pc = l.length ? Math.round(fatti * 100 / l.length) : 0;
+  let h = '<section class="carta riassunto"><div class="cerchio" style="--p:' + pc + '"><span>' + pc + '%</span></div><div><h2>Ciao ' + esc(String(p.nome).split(" ")[0]) + '</h2>' +
+    '<p>' + (l.length ? fatti + ' argomenti fatti su ' + l.length + '.' : 'Il piano è vuoto.') + (rit.length ? ' <b class="rosso">' + rit.length + ' in ritardo.</b>' : '') + '</p></div></section>';
+  if(!l.length) return h + '<section class="carta vuoto"><p>In «Trova» ci sono gli argomenti della ' + esc(testoClasse(s)) + ': si spuntano e si mettono nel piano.</p><button class="tasto" type="button" onclick="vai(\'trova\')">Trova gli argomenti</button></section>';
+  if(rit.length) h += '<section class="carta"><h3 class="rosso">In ritardo</h3>' + rit.map(x => rigaHtml(x)).join("") + '</section>';
+  h += '<section class="carta"><h3>Questa settimana</h3>' + (sett.length ? sett.map(x => rigaHtml(x)).join("") : '<p class="piccolo">Niente da fare fino a domenica.</p>') + '</section>';
+  if(poi.length) h += '<section class="carta"><h3>Dopo</h3>' + poi.map(x => rigaHtml(x)).join("") + '<button class="link" type="button" onclick="vai(\'piano\')">Tutto il piano</button></section>';
+  return h;
+}
+
+/* ---------- il piano ---------- */
+function pianoHtml(p, s){
+  const l = s.argomenti;
+  let h = '<div class="barraPiano"><div class="segmenti" role="group" aria-label="Come vederlo">' +
+    '<button type="button" class="' + (modo === "settimana" ? "su" : "") + '" aria-pressed="' + (modo === "settimana") + '" onclick="modo=\'settimana\';render()">Per settimana</button>' +
+    '<button type="button" class="' + (modo === "materia" ? "su" : "") + '" aria-pressed="' + (modo === "materia") + '" onclick="modo=\'materia\';render()">Per materia</button></div>' +
+    '<button class="tasto piccolo" type="button" onclick="apriArgomento()">+ Argomento</button></div>';
+  if(!l.length) return h + '<section class="carta vuoto"><p>Il piano è vuoto. Gli argomenti della classe sono in «Trova»; con «+ Argomento» se ne scrive uno a mano: i compiti, una verifica, un libro da leggere.</p></section>';
+  if(modo === "materia"){
+    const g = gruppi(l);
+    return h + Object.keys(g).sort((a, b) => a.localeCompare(b, "it")).map(m => { const x = g[m].slice().sort((a, b) => (a.fatto - b.fatto) || ordina(a, b)), f = x.filter(y => y.fatto).length, pc = Math.round(f * 100 / x.length);
+      return '<section class="carta"><h3><span>' + esc(m) + '</span><span class="conto">' + f + ' su ' + x.length + '</span></h3><div class="barra"><i style="width:' + pc + '%"></i></div>' + x.map(y => rigaHtml(y, false)).join("") + '</section>'; }).join("");
+  }
+  const o = oggiIso(), lun = lunedi(o), dom = piuGiorni(lun, 6), domP = piuGiorni(lun, 13);
+  const daFare = l.filter(x => !x.fatto).sort(ordina);
+  const b = [["In ritardo", daFare.filter(x => x.entro && x.entro < o), "rosso"], ["Questa settimana", daFare.filter(x => x.entro && x.entro >= o && x.entro <= dom)],
+    ["La prossima settimana", daFare.filter(x => x.entro && x.entro > dom && x.entro <= domP)]];
+  const mesi = {}; daFare.filter(x => x.entro && x.entro > domP).forEach(x => { const k = x.entro.slice(0, 7); (mesi[k] = mesi[k] || []).push(x); });
+  Object.keys(mesi).sort().forEach(k => { const n = MESI[+k.slice(5, 7) - 1]; b.push([n[0].toUpperCase() + n.slice(1) + " " + k.slice(0, 4), mesi[k]]); });
+  b.push(["Senza data", daFare.filter(x => !x.entro)]);
+  b.push(["Fatti", l.filter(x => x.fatto).sort((a, c) => String(c.fattoIl || "").localeCompare(String(a.fattoIl || "")))]);
+  return h + b.filter(x => x[1].length).map(x => '<section class="carta"><h3' + (x[2] ? ' class="' + x[2] + '"' : '') + '><span>' + esc(x[0]) + '</span><span class="conto">' + x[1].length + '</span></h3>' + x[1].map(y => rigaHtml(y)).join("") + '</section>').join("");
+}
+
+/* ---------- trova gli argomenti ---------- */
+function scuolaTrova(s){ return trovaScuola || {grado:s.grado || "primaria", classe:s.classe || 1, indirizzo:s.indirizzo || INDIRIZZI_STUDIO[0]}; }
+function trovaHtml(p, s){
+  const sc = scuolaTrova(s), cat = argomentiDelCatalogo(sc.grado, sc.classe, sc.indirizzo), g = GRADI.find(x => x.k === sc.grado) || GRADI[0];
+  const gia = new Set(s.argomenti.map(x => (x.materia + "|" + x.titolo).toLowerCase()));
+  const pezzi = cerca.toLowerCase().split(/\s+/).filter(Boolean), passa = (m, t) => pezzi.every(z => (m + " " + t).toLowerCase().includes(z));
+  let h = '<section class="filtri"><div class="filtriRiga"><select aria-label="Scuola" onchange="cambiaTrova({grado:this.value,classe:1})">' + GRADI.map(x => '<option value="' + x.k + '"' + (x.k === sc.grado ? ' selected' : '') + '>' + esc(x.et) + '</option>').join("") + '</select>' +
+    '<select aria-label="Classe" onchange="cambiaTrova({classe:+this.value})">' + Array.from({length:g.classi}, (_, i) => '<option value="' + (i + 1) + '"' + (+sc.classe === i + 1 ? ' selected' : '') + '>' + (i + 1) + 'ª</option>').join("") + '</select></div>' +
+    (sc.grado === "superiore" ? '<select aria-label="Indirizzo" onchange="cambiaTrova({indirizzo:this.value})">' + INDIRIZZI_STUDIO.map(x => '<option' + (x === sc.indirizzo ? ' selected' : '') + '>' + esc(x) + '</option>').join("") + '</select>' : '') +
+    '<input type="search" id="cerca" placeholder="Cerca un argomento" aria-label="Cerca un argomento" value="' + esc(cerca) + '" oninput="cerca=this.value;clearTimeout(window._c);window._c=setTimeout(()=>{render();const c=document.getElementById(\'cerca\');if(c){c.focus();c.setSelectionRange(c.value.length,c.value.length);}},300)">' +
+    '<p class="piccolo">Gli argomenti tipici della ' + esc(testoClasse(sc)) + ', dalle Indicazioni nazionali e dai libri più usati: sono proposte, il programma vero lo dà l’insegnante.' + (trovaScuola ? ' <button class="link" type="button" onclick="trovaScuola=null;scelti=new Set();render()">Torna alla sua classe</button>' : '') + '</p></section>';
+  const materie = Object.keys(cat).filter(m => cat[m].some(t => passa(m, t)));
+  if(!materie.length) return h + '<section class="carta vuoto"><p>' + (pezzi.length ? 'Nessun argomento con «' + esc(cerca) + '» in questa classe.' : 'Per questa classe non ci sono argomenti da proporre.') + ' Si può scrivere a mano con «+ Argomento» nel Piano.</p></section>';
+  h += materie.map(m => { const l = cat[m].filter(t => passa(m, t)), n = l.filter(t => scelti.has(m + "|" + t)).length, aperta = pezzi.length || aperte.has(m);
+    return '<details class="carta materiaTrova"' + (aperta ? ' open' : '') + ' ontoggle="if(this.open)aperte.add(' + esc(JSON.stringify(m)) + ');else aperte.delete(' + esc(JSON.stringify(m)) + ')"><summary><span class="materia" style="background:' + colore(m) + '">' + esc(m) + '</span><span class="conto">' + (n ? n + ' scelti · ' : '') + l.length + '</span></summary>' +
+      '<button class="link tutti" type="button" onclick="tuttiMateria(' + esc(JSON.stringify(m)) + ',' + esc(JSON.stringify(l)) + ')">Scegli tutti</button>' +
+      l.map(t => { const k = m + "|" + t, c = gia.has(k.toLowerCase());
+        return '<div class="riga scegli' + (c ? ' fatto' : '') + '"><label class="spunta"><input type="checkbox"' + (c ? ' checked disabled' : scelti.has(k) ? ' checked' : '') + ' onchange="scegli(' + esc(JSON.stringify(k)) + ',this.checked)" aria-label="' + esc(t) + '"><i></i></label>' +
+          '<div class="cosa"><span class="titolo">' + esc(t) + '</span>' + (c ? '<span class="nota">già nel piano</span>' : '') + collegamenti(t, m, sc) + '</div></div>'; }).join("") + '</details>'; }).join("");
+  h += '<div class="mettiBarra' + (scelti.size ? ' su' : '') + '"><span><b id="quanti">' + scelti.size + '</b> scelti</span><button class="tasto" type="button" id="metti" onclick="mettiNelPiano()"' + (scelti.size ? '' : ' disabled') + '>Metti nel piano</button></div>';
+  return h;
+}
+function cambiaTrova(o){ const p = persona(); trovaScuola = Object.assign({}, scuolaTrova(studioDi(p)), o); scelti = new Set(); render(); }
+function scegli(k, si){ if(si) scelti.add(k); else scelti.delete(k); document.getElementById("quanti").textContent = scelti.size;
+  document.getElementById("metti").disabled = !scelti.size; document.querySelector(".mettiBarra").classList.toggle("su", scelti.size > 0); }
+function tuttiMateria(m, l){ const gia = new Set(argomenti().map(x => (x.materia + "|" + x.titolo).toLowerCase())); const lib = l.map(t => m + "|" + t).filter(k => !gia.has(k.toLowerCase()));
+  const tutti = lib.every(k => scelti.has(k)); lib.forEach(k => tutti ? scelti.delete(k) : scelti.add(k)); aperte.add(m); render(); }
+function collegamenti(t, m, s){ const q = encodeURIComponent(t), qy = encodeURIComponent(t + " " + (m || "") + (s && s.classe ? " " + testoClasse({grado:s.grado, classe:s.classe}) : ""));
+  return '<span class="collegamenti"><a href="https://it.wikipedia.org/w/index.php?search=' + q + '" target="_blank" rel="noopener">Wikipedia</a><a href="https://www.treccani.it/enciclopedia/ricerca/' + q + '/" target="_blank" rel="noopener">Treccani</a><a href="https://www.youtube.com/results?search_query=' + qy + '" target="_blank" rel="noopener">Video</a></span>'; }
+function mettiNelPiano(){
+  const p = persona(), s = studioDi(p), o = oggiIso(), fine = fineAnno(s) > o ? fineAnno(s) : piuGiorni(o, 60);
+  foglio("Metti nel piano · " + scelti.size, '<div class="scelte">' +
+    '<label class="scelta"><input type="radio" name="m" value="dist" checked><span><b>Settimana per settimana</b> fino al <input type="date" id="fino" value="' + fine + '"><small>ogni materia per conto suo, nell’ordine della lista, il venerdì</small></span></label>' +
+    '<label class="scelta"><input type="radio" name="m" value="entro"><span><b>Tutti entro il</b> <input type="date" id="entro" value="' + piuGiorni(o, 7) + '"></span></label>' +
+    '<label class="scelta"><input type="radio" name="m" value="senza"><span><b>Senza data</b><small>li sistemi dopo</small></span></label></div>',
+    [{t:"Metti nel piano", fai:f => {
+      const m = f.querySelector('input[name="m"]:checked').value, fino = f.querySelector("#fino").value, entro = f.querySelector("#entro").value;
+      if(m === "dist" && !(fino > o)) return "La data di fine deve essere dopo oggi.";
+      if(m === "entro" && !entro) return "Scrivi la data.";
+      const prima = istantanea(), l = [...scelti].map(k => { const i = k.indexOf("|"); return {materia:k.slice(0, i), titolo:k.slice(i + 1)}; }), g = gruppi(l);
+      let lun = lunedi(o); if(lun < o) lun = piuGiorni(lun, 7);
+      const sett = Math.max(1, Math.floor(giorniFra(fino || o, lun) / 7) + 1);
+      Object.keys(g).forEach(mm => g[mm].forEach((x, i) => { let d = "";
+        if(m === "entro") d = entro; else if(m === "dist"){ d = piuGiorni(lun, Math.floor(i * sett / g[mm].length) * 7 + 4); if(d > fino) d = fino; }
+        s.argomenti.push({id:nuovoId(), materia:x.materia, titolo:x.titolo, entro:d, fatto:false, mod:Date.now()}); }));
+      scelti = new Set(); salva(); parte = "piano"; render(); avviso(l.length + (l.length === 1 ? " argomento messo" : " argomenti messi") + " nel piano", prima);
+    }}]);
+}
+
+/* ---------- un argomento ---------- */
+function segna(id, si){
+  const x = argomenti().find(y => y.id === id); if(!x) return;
+  const prima = istantanea(); x.fatto = si; x.mod = Date.now(); if(si) x.fattoIl = oggiIso(); else delete x.fattoIl;
+  salva(); render(); avviso(si ? "Fatto: " + x.titolo : "Di nuovo da fare", prima);
+}
+function apriArgomento(id){
+  const p = persona(), s = studioDi(p), x = id ? s.argomenti.find(y => y.id === id) : null;
+  const v = x || {materia:"", titolo:"", entro:"", note:"", fatto:false};
+  const materie = [...new Set(s.argomenti.map(y => y.materia).concat(Object.keys(argomentiDelCatalogo(s.grado, s.classe, s.indirizzo))))].filter(Boolean).sort((a, b) => a.localeCompare(b, "it"));
+  foglio(x ? "Argomento" : "Nuovo argomento", '<label>Materia<input id="fMat" list="lMat" value="' + esc(v.materia) + '" autocomplete="off"></label><datalist id="lMat">' + materie.map(m => '<option value="' + esc(m) + '">').join("") + '</datalist>' +
+    '<label>Argomento<input id="fTit" value="' + esc(v.titolo) + '" placeholder="es. le frazioni, la verifica di storia"></label>' +
+    '<label>Entro il<input id="fData" type="date" value="' + esc(v.entro || "") + '"></label>' +
+    '<label>Note<textarea id="fNote" rows="2" placeholder="pagine, esercizi, cosa ha detto l’insegnante">' + esc(v.note || "") + '</textarea></label>' +
+    '<label class="riga fattoRiga"><span class="spunta"><input id="fFatto" type="checkbox"' + (v.fatto ? ' checked' : '') + '><i></i></span> Fatto</label>' +
+    (x ? '<p class="piccolo">Dove studiarlo: ' + collegamenti(x.titolo, x.materia, s) + '</p>' : ''),
+    [...(x ? [{t:"Togli", chiaro:true, rosso:true, fai:() => { if(!confirm("Tolgo «" + x.titolo + "» dal piano?")) return false; const prima = istantanea();
+      s.argomenti.splice(s.argomenti.indexOf(x), 1); s.tolti.push({id:x.id, il:Date.now()}); salva(); render(); avviso("Argomento tolto", prima); }}] : []),
+     {t:"Salva", fai:f => { const tit = f.querySelector("#fTit").value.trim(); if(!tit) return "Scrivi l’argomento.";
+      const prima = istantanea(), y = x || {id:nuovoId()}, fatto = f.querySelector("#fFatto").checked;
+      y.materia = f.querySelector("#fMat").value.trim() || "Altro"; y.titolo = tit; y.entro = f.querySelector("#fData").value || "";
+      y.note = f.querySelector("#fNote").value.trim(); if(!y.note) delete y.note;
+      if(fatto && !y.fatto) y.fattoIl = oggiIso(); if(!fatto) delete y.fattoIl; y.fatto = fatto; y.mod = Date.now();
+      if(!x) s.argomenti.push(y); salva(); render(); avviso(x ? "Argomento aggiornato" : "Argomento messo nel piano", prima); }}]);
+}
+
+/* ---------- la scuola, le persone, MAGIMA ---------- */
+function ioHtml(p, s){
+  const pr = classeDaEta(p.natoIl), e = eta(p.natoIl);
+  const sc = {grado:s.grado || (pr && pr.grado) || "primaria", classe:s.classe || (pr && pr.classe) || 1, indirizzo:s.indirizzo || INDIRIZZI_STUDIO[0]};
+  let h = '<form class="carta modulo" onsubmit="event.preventDefault();salvaScuola(this)"><h3>La scuola di ' + esc(p.nome) + '</h3>' +
+    '<label>Nome<input name="nome" value="' + esc(p.nome) + '" required></label>' +
+    '<label>Nato il<input name="nato" type="date" value="' + esc(p.natoIl || "") + '" onchange="aiutoEta(this.form)"></label>' +
+    '<p class="piccolo" id="aiutoEta">' + aiutoEtaTesto(e, pr) + '</p>' +
+    '<label>Scuola<select name="grado" onchange="cambiaGrado(this.form)">' + GRADI.map(g => '<option value="' + g.k + '"' + (g.k === sc.grado ? ' selected' : '') + '>' + esc(g.et) + '</option>').join("") + '</select></label>' +
+    '<div class="due"><label>Classe<select name="classe">' + [1, 2, 3, 4, 5].map(n => '<option value="' + n + '"' + (n === +sc.classe ? ' selected' : '') + '>' + n + 'ª</option>').join("") + '</select></label>' +
+    '<label>Sezione<input name="sezione" value="' + esc(s.sezione || "") + '" placeholder="es. B"></label></div>' +
+    '<label id="lInd"' + (sc.grado === "superiore" ? '' : ' hidden') + '>Indirizzo<select name="indirizzo">' + INDIRIZZI_STUDIO.map(x => '<option' + (x === sc.indirizzo ? ' selected' : '') + '>' + esc(x) + '</option>').join("") + '</select></label>' +
+    '<label>Anno scolastico<input name="anno" value="' + esc(s.anno || annoScolastico()) + '"></label>' +
+    '<label>Nome della scuola<input name="scuola" value="' + esc(s.scuola || "") + '"></label>' +
+    '<label>A chi mandare il piano<input name="mail" type="email" multiple value="' + esc(s.mail || "") + '" placeholder="mail (facoltativa)"></label>' +
+    '<button class="tasto" type="submit">Salva la scuola</button></form>';
+  h += '<section class="carta"><h3>Manda il piano</h3><label class="soloCampo">Cosa<select id="cosaManda"><option value="due">Le prossime due settimane</option><option value="dafare">Tutto quello da fare</option><option value="tutto">Tutto il piano</option></select></label>' +
+    '<div class="tasti"><button class="tasto" type="button" onclick="condividiPiano()">Condividi</button><button class="tasto chiaro" type="button" onclick="mailPiano()">Per mail</button></div></section>';
+  h += '<section class="carta"><h3>Con MAGIMA</h3><p class="piccolo">I dati stanno solo su questo telefono. «Manda a MAGIMA» prepara un file da mandare (con la posta o WhatsApp) a chi usa MAGIMA, che lo riprende nella pagina Studio: è anche la copia di sicurezza. «Prendi da MAGIMA» apre il file che arriva da MAGIMA e lo unisce a questo piano.</p>' +
+    '<div class="tasti"><button class="tasto" type="button" onclick="mandaAMagima()">Manda a MAGIMA</button><button class="tasto chiaro" type="button" onclick="prendiFile()">Prendi da MAGIMA</button></div>' +
+    '<input type="file" id="fileMagima" accept=".json,application/json" hidden onchange="leggiFile(this)"></section>';
+  h += '<section class="carta"><h3>Le persone</h3>' + D.persone.map(x => '<div class="persona"><button class="link" type="button" onclick="D.scelta=' + esc(JSON.stringify(x.id)) + ';salva();render()">' + esc(x.nome) + '</button>' +
+    '<span class="piccolo">' + esc(testoClasse(x.studio || {}) || "scuola da scegliere") + (x.id === p.id ? ' · ora' : '') + '</span></div>').join("") +
+    '<div class="tasti"><button class="tasto chiaro" type="button" onclick="nuovaPersona()">+ Aggiungi una persona</button><button class="tasto chiaro rosso" type="button" onclick="togliPersona()">Togli ' + esc(p.nome) + '</button></div></section>';
+  h += '<p class="piccolo centro">Studio · ' + VERSIONE_APP + ' · funziona anche senza internet</p>';
+  return h;
+}
+function aiutoEtaTesto(e, pr){ return e === null ? "Con la data di nascita l’app propone la classe." : e + " anni." + (pr ? ' Per l’età quest’anno dovrebbe fare la <b>' + esc(testoClasse(pr)) + '</b> <button class="link" type="button" onclick="usaClasse()">Usa questa</button>' : ""); }
+function aiutoEta(f){ document.getElementById("aiutoEta").innerHTML = aiutoEtaTesto(eta(f.nato.value), classeDaEta(f.nato.value)); }
+function usaClasse(){ const f = document.querySelector("form.modulo"), pr = classeDaEta(f.nato.value); if(!pr) return; f.grado.value = pr.grado; f.classe.value = pr.classe; cambiaGrado(f); }
+function cambiaGrado(f){ document.getElementById("lInd").hidden = f.grado.value !== "superiore"; }
+function salvaScuola(f){
+  const g = GRADI.find(x => x.k === f.grado.value), cl = +f.classe.value;
+  if(cl > g.classi) return avviso("La " + g.et.toLowerCase() + " ha " + g.classi + " classi");
+  const p = persona(), s = studioDi(p), prima = istantanea();
+  p.nome = f.nome.value.trim() || p.nome; p.natoIl = f.nato.value || "";
+  s.grado = g.k; s.classe = cl; s.sezione = f.sezione.value.trim(); s.anno = f.anno.value.trim() || annoScolastico(); s.scuola = f.scuola.value.trim(); s.mail = f.mail.value.trim();
+  if(g.k === "superiore") s.indirizzo = f.indirizzo.value; else delete s.indirizzo;
+  s.modScuola = Date.now(); trovaScuola = null; scelti = new Set();
+  salva(); parte = s.argomenti.length ? "oggi" : "trova"; render(); avviso("Scuola salvata: " + testoClasse(s), prima);
+}
+function scegliPersona(){
+  if(D.persone.length < 2){ vai("io"); return; }
+  foglio("Di chi è il piano?", D.persone.map(x => '<button class="tasto chiaro largo" type="button" data-id="' + esc(x.id) + '">' + esc(x.nome) + ' <small>' + esc(testoClasse(x.studio || {})) + '</small></button>').join(""), []);
+  document.querySelectorAll(".foglio [data-id]").forEach(b => b.onclick = () => { D.scelta = b.dataset.id; salva(); chiudiFoglio(); scelti = new Set(); trovaScuola = null; render(); });
+}
+function nuovaPersona(){
+  foglio("Nuova persona", '<label>Nome<input id="nNome"></label><label>Nato il<input id="nNato" type="date"></label>', [{t:"Aggiungi", fai:f => {
+    const n = f.querySelector("#nNome").value.trim(); if(!n) return "Scrivi il nome.";
+    const p = {id:"p" + nuovoId(), nome:n, natoIl:f.querySelector("#nNato").value || "", studio:{argomenti:[], tolti:[]}}; D.persone.push(p); D.scelta = p.id; salva(); parte = "io"; render(); }}]);
+}
+function togliPersona(){
+  const p = persona(); if(!confirm("Tolgo " + p.nome + " e tutto il suo piano da questo telefono? Non si recupera (a meno di averlo mandato a MAGIMA).")) return;
+  D.persone = D.persone.filter(x => x !== p); D.scelta = D.persone[0] ? D.persone[0].id : null; salva(); parte = "oggi"; render();
+}
+
+/* mandare il piano */
+function testoPiano(cosa){
+  const p = persona(), s = studioDi(p), fino = piuGiorni(lunedi(oggiIso()), 13);
+  let l = s.argomenti.slice();
+  if(cosa === "due") l = l.filter(x => !x.fatto && (!x.entro || x.entro <= fino)); else if(cosa === "dafare") l = l.filter(x => !x.fatto);
+  l.sort((a, b) => (a.fatto - b.fatto) || ordina(a, b));
+  const g = gruppi(s.argomenti);
+  return (cosa === "due" ? "Gli argomenti delle prossime due settimane" : cosa === "dafare" ? "Gli argomenti ancora da studiare" : "Il piano di studi") + " di " + p.nome +
+    (s.grado ? " (" + testoClasse(s) + ", " + (s.anno || annoScolastico()) + ")" : "") + ":\n\n" +
+    (l.length ? l.map(x => "- " + (x.fatto ? "[fatto] " : "") + (x.entro ? dataIt(x.entro) + " · " : "") + (x.materia || "Altro") + ": " + x.titolo + (x.note ? " (" + x.note + ")" : "")).join("\n") : "- niente in questo periodo") +
+    "\n\nA che punto siamo:\n" + (Object.keys(g).sort((a, b) => a.localeCompare(b, "it")).map(m => "- " + m + ": " + g[m].filter(x => x.fatto).length + " su " + g[m].length + " fatti").join("\n") || "- il piano è vuoto") + "\n";
+}
+async function condividiPiano(){
+  const t = testoPiano(document.getElementById("cosaManda").value), titolo = "Piano di studi di " + persona().nome;
+  if(navigator.share){ try{ await navigator.share({title:titolo, text:t}); }catch(e){} return; }
+  mailPiano();
+}
+function mailPiano(){
+  const s = studioDi(persona()), t = testoPiano(document.getElementById("cosaManda").value);
+  location.href = "mailto:" + String(s.mail || "").split(/[;,\s]+/).filter(Boolean).map(encodeURIComponent).join(",").replace(/%40/g, "@") + "?subject=" + encodeURIComponent("Piano di studi di " + persona().nome) + "&body=" + encodeURIComponent(t);
+}
+
+/* scambio con MAGIMA: un file JSON {tipo:"magima-studio"} */
+function fileDa(p){
+  return {tipo:"magima-studio", versione:1, da:"telefono", esportatoIl:new Date().toISOString(),
+    persona:{id:p.id, magimaId:p.magimaId || null, nome:p.nome, natoIl:p.natoIl || ""}, studio:studioDi(p)};
+}
+async function mandaAMagima(){
+  const p = persona(), nome = "studio-" + String(p.nome).toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + oggiIso() + ".json";
+  const testo = JSON.stringify(fileDa(p), null, 1), file = new File([testo], nome, {type:"application/json"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:"Studio di " + p.nome}); return; }catch(e){ if(e && e.name === "AbortError") return; } }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  avviso("File salvato fra i download: mandalo a chi usa MAGIMA");
+}
+function prendiFile(){ document.getElementById("fileMagima").click(); }
+function leggiFile(inp){
+  const f = inp.files && inp.files[0]; inp.value = ""; if(!f) return;
+  f.text().then(t => {
+    let d; try{ d = JSON.parse(t); }catch(e){ return avviso("Questo file non è un piano di studi"); }
+    if(!d || d.tipo !== "magima-studio" || !d.studio || !d.persona) return avviso("Questo file non è un piano di studi di MAGIMA");
+    const prima = istantanea();
+    let p = D.persone.find(x => (d.persona.magimaId && x.magimaId && String(x.magimaId) === String(d.persona.magimaId)) || x.id === d.persona.id);
+    if(!p){ p = {id:d.persona.id && String(d.persona.id).startsWith("p") ? d.persona.id : "p" + nuovoId(), nome:d.persona.nome || "Senza nome", natoIl:d.persona.natoIl || "", studio:{argomenti:[], tolti:[]}}; D.persone.push(p); }
+    if(d.persona.magimaId) p.magimaId = d.persona.magimaId;
+    if(!p.natoIl && d.persona.natoIl) p.natoIl = d.persona.natoIl;
+    const r = fondiStudio(studioDi(p), d.studio);
+    p.studio = r.studio; D.scelta = p.id; salva(); parte = "oggi"; render();
+    avviso("Piano di " + p.nome + " preso: " + r.nuovi + " nuovi, " + r.cambiati + " aggiornati" + (r.tolti ? ", " + r.tolti + " tolti" : ""), prima);
+  });
+}
+
+/* ---------- foglio (finestra dal basso) e avvisi ---------- */
+function foglio(titolo, corpo, tasti){
+  chiudiFoglio();
+  const v = document.createElement("div"); v.className = "velo"; v.id = "velo";
+  v.innerHTML = '<form class="foglio" role="dialog" aria-modal="true" aria-label="' + esc(titolo) + '"><div class="maniglia"></div><h2>' + esc(titolo) + '</h2><p class="errore" id="errore" role="alert"></p>' + corpo +
+    '<div class="tasti">' + '<button class="tasto chiaro" type="button" data-k="-1">Chiudi</button>' + tasti.map((x, i) => '<button class="tasto' + (x.chiaro ? ' chiaro' : '') + (x.rosso ? ' rosso' : '') + '" type="button" data-k="' + i + '">' + esc(x.t) + '</button>').join("") + '</div></form>';
+  document.body.appendChild(v);
+  const f = v.querySelector("form");
+  v.addEventListener("click", e => { if(e.target === v) chiudiFoglio(); });
+  f.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { const k = +b.dataset.k; if(k < 0) return chiudiFoglio();
+    const esito = tasti[k].fai(f); if(typeof esito === "string"){ f.querySelector("#errore").textContent = esito; return; } if(esito !== false) chiudiFoglio(); });
+  f.onsubmit = e => { e.preventDefault(); };
+  setTimeout(() => { v.classList.add("aperto"); const c = f.querySelector("input:not([type=radio]):not([type=checkbox]),textarea"); if(c && !c.value) c.focus(); }, 10);
+}
+function chiudiFoglio(){ const v = document.getElementById("velo"); if(v) v.remove(); }
+let timerAvviso = null;
+function avviso(t, prima){
+  const vecchio = document.querySelector(".avviso"); if(vecchio) vecchio.remove(); clearTimeout(timerAvviso);
+  const a = document.createElement("div"); a.className = "avviso"; a.setAttribute("role", "status");
+  a.innerHTML = '<span>' + esc(t) + '</span>' + (prima ? '<button type="button">Annulla</button>' : '');
+  if(prima) a.querySelector("button").onclick = () => { D = JSON.parse(prima); salva(); a.remove(); render(); };
+  document.body.appendChild(a); timerAvviso = setTimeout(() => a.remove(), prima ? 6000 : 3500);
+}
+
+/* ---------- installare sul telefono ---------- */
+function installata(){ return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
+function installaHtml(){
+  if(installata() || localStorage.getItem(CHIAVE + "-installa") === "no") return "";
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return '<section class="carta installa"><b>Mettila sulla schermata Home</b><p class="piccolo">' +
+    (richiestaInstalla ? 'Si apre come un’app e funziona anche senza internet.' : ios ? 'In Safari: tasto Condividi (il quadrato con la freccia) › «Aggiungi alla schermata Home».' : 'Nel menu del browser (i tre puntini): «Installa app» o «Aggiungi a schermata Home».') + '</p>' +
+    '<div class="tasti">' + (richiestaInstalla ? '<button class="tasto" type="button" onclick="installa()">Installa</button>' : '') + '<button class="tasto chiaro" type="button" onclick="localStorage.setItem(CHIAVE+\'-installa\',\'no\');render()">Non adesso</button></div></section>';
+}
+async function installa(){ if(!richiestaInstalla) return; richiestaInstalla.prompt(); await richiestaInstalla.userChoice; richiestaInstalla = null; render(); }
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); richiestaInstalla = e; render(); });
+window.addEventListener("appinstalled", () => { richiestaInstalla = null; render(); });
+
+/* ---------- avvio ---------- */
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+window.addEventListener("storage", e => { if(e.key === CHIAVE){ D = leggi(); render(); } });
+render();
+
+</script>
+</body>
+</html>
