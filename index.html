@@ -180,6 +180,50 @@ textarea{min-height:70px}
 .tasto.rec{background:#F8E5E3 !important;color:var(--rosso) !important;border-color:var(--rosso) !important}
 .fileRiga{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--riga)}
 .fileRiga .link:first-child{flex:1 1 160px;text-align:left;word-break:break-word}
+/* (1.4) la calcolatrice */
+.tastoCalc{margin-left:auto;width:40px;height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.tastoCalc.su{background:#fff;color:var(--verde)}
+.tastoCalc svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.calc{padding:12px}
+.calcSopra{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.calcSopra .tasto{margin:0}
+.calcIn{width:100%;font-size:22px;padding:12px;border:1px solid #CAD3CC;border-radius:10px;background:#F6F8F5;font-family:ui-monospace,Consolas,monospace}
+.calcIn.piccolo{font-size:18px}
+.calcRis{min-height:38px;text-align:right;font-size:26px;font-weight:700;padding:4px 2px;word-break:break-all}
+.calcRis.tenue{color:var(--tenue);font-weight:500;font-size:20px}
+.calcRis.errore{color:var(--rosso);font-size:15px;font-weight:500}
+.tastiera{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tastiera button{min-height:46px;border:0;border-radius:10px;background:#E8ECE7;font-size:16px;font-weight:600;cursor:pointer;touch-action:manipulation}
+.tastiera button.cifra{background:#fff;box-shadow:inset 0 0 0 1px #DDE3DC;font-size:19px}
+.tastiera button.uguale{background:var(--verde);color:#fff;font-size:20px}
+.tastiera button.canc{background:#F8E5E3;color:var(--rosso)}
+.tastiera button:active{filter:brightness(.92)}
+.storiaRiga{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-top:1px solid var(--riga);background:none;padding:8px 0;text-align:left;cursor:pointer}
+.storiaRiga span{color:var(--tenue);word-break:break-all}
+.tastiRiga{position:relative;display:flex;gap:6px;overflow-x:auto;padding:8px 0;-webkit-overflow-scrolling:touch}
+.tastiRiga button{flex:none;min-width:44px;min-height:40px;border:0;border-radius:9px;background:#E8ECE7;font-weight:600;cursor:pointer}
+.graficoBox{position:relative}
+#grafico{display:block;width:100%;border:1px solid var(--riga);border-radius:10px;background:#fff;touch-action:none}
+.graficoTasti{position:absolute;top:8px;right:8px;display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.9);border-radius:10px;padding:4px 6px}
+.graficoTasti button{width:34px;height:34px;border:1px solid #CAD3CC;border-radius:8px;background:#fff;font-size:18px;font-weight:700;cursor:pointer}
+.studioRiga{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--riga);font-size:14.5px}
+.studioRiga b{font-weight:600}
+@media (max-width:420px){.studioRiga{grid-template-columns:1fr;gap:2px}}
+.formula{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:17px}
+.formula.grande{font-size:21px;margin:10px 0;text-align:center}
+.datoFis{padding:6px 0;border-top:1px solid var(--riga)}
+.datoFis label{display:block;font-size:14px;margin-bottom:4px}
+.datoRiga{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+.datoRiga input,.datoRiga select{margin:0}
+.unita{align-self:center;color:var(--tenue)}
+.passi p{margin:10px 0}
+.risultato{display:inline-block;font-size:20px;font-weight:700;color:var(--verdeScuro);background:var(--verdeChiaro);border-radius:8px;padding:4px 10px;margin-top:4px}
+.esiti{margin:6px 0;padding-left:20px}
+#fisF{width:100%}
+.etichetta .tenue{color:var(--tenue);font-weight:400}
+.tastiRiga button.su{background:var(--verde);color:#fff}
+.argFis{margin:0 0 10px}
+.argFis button{padding:0 14px}
 
 </style>
 </head>
@@ -1027,6 +1071,918 @@ async function testoDelWord(f){
 }
 
 /* ==========================================================================
+   LA CALCOLATRICE (31/12/2026, Studio 1.4)
+   Marco: «nell'app studio inserisci una calcolatrice scientifica che fa anche le funzioni e gli esercizi di
+   fisica e analisi». Tre parti, tutte sul telefono e senza internet:
+   - CALCOLA: la scientifica (sen, cos, tan e inverse, ln, log, radici, potenze, fattoriale, gradi/radianti,
+     ans, la storia dei calcoli). Si scrive anche con la tastiera: «2x», «sen x», «3:4», la virgola decimale.
+   - FUNZIONI: lo studio di funzione come lo vuole la scuola (condizioni di esistenza, dominio, intersezioni,
+     segno, limiti e asintoti, derivata prima e seconda, crescenza, massimi e minimi, concavita' e flessi) col
+     grafico; poi integrale definito, limite in un punto, valore e retta tangente; le equazioni in x.
+   - FISICA: le formule per argomento; si riempiono i dati con la loro unita', si lascia vuota l'incognita e la
+     calcolatrice mostra la formula inversa, i dati in unita' del SI e il risultato.
+   Le derivate sono simboliche (le regole di derivazione); limiti, zeri e integrali sono calcolati a numeri, e
+   l'app lo dice.
+   ========================================================================== */
+const CHIAVE_CALC = "magima-studio-calcola";
+let CALC = (() => { try{ return Object.assign({storia:[], gradi:true, funz:"(x^2-4)/(x-1)", parte:"calcola", argFis:"Cinematica", formula:0}, JSON.parse(localStorage.getItem(CHIAVE_CALC) || "{}")); }
+  catch(e){ return {storia:[], gradi:true, funz:"(x^2-4)/(x-1)", parte:"calcola", argFis:"Cinematica", formula:0}; } })();
+function salvaCalc(){ try{ localStorage.setItem(CHIAVE_CALC, JSON.stringify(CALC)); }catch(e){} }
+
+/* ---------- il linguaggio delle espressioni ---------- */
+const FUNZ = {
+  sin:Math.sin, cos:Math.cos, tan:Math.tan, cot:x => 1 / Math.tan(x), asin:Math.asin, acos:Math.acos, atan:Math.atan,
+  sinh:Math.sinh, cosh:Math.cosh, tanh:Math.tanh, ln:Math.log, log:Math.log10, log2:Math.log2, exp:Math.exp,
+  sqrt:Math.sqrt, cbrt:Math.cbrt, abs:Math.abs, floor:Math.floor, ceil:Math.ceil, round:Math.round, sign:Math.sign, fact:x => fattoriale(x)
+};
+const ALIAS_F = {sen:"sin", tg:"tan", cotg:"cot", ctg:"cot", arcsin:"asin", arcsen:"asin", asen:"asin", arccos:"acos", arctan:"atan", arctg:"atan", atg:"atan",
+  senh:"sinh", radq:"sqrt", rad:"sqrt", radice:"sqrt", lg:"log", ass:"abs", segno:"sign"};
+const TRIG = new Set(["sin", "cos", "tan", "cot"]), TRIG_INV = new Set(["asin", "acos", "atan"]);
+function fattoriale(x){ if(x < 0 || x > 170 || Math.abs(x - Math.round(x)) > 1e-9) return NaN; let r = 1; for(let i = 2; i <= Math.round(x); i++) r *= i; return r; }
+
+function lessico(testo, noti){
+  let s = String(testo || "").replace(/[×·∙]/g, "*").replace(/[÷:]/g, "/").replace(/[−–]/g, "-").replace(/π/g, " pi ").replace(/√/g, " sqrt ")
+    .replace(/²/g, "^2").replace(/³/g, "^3").replace(/\*\*/g, "^").replace(/(\d),(\d)/g, "$1.$2").replace(/,/g, ";");
+  const t = [];
+  let i = 0;
+  const nomi = [...Object.keys(FUNZ), ...Object.keys(ALIAS_F), "pi", "ans", "e", "x", ...(noti || [])].sort((a, b) => b.length - a.length);
+  while(i < s.length){
+    const c = s[i];
+    if(/\s/.test(c)){ i++; continue; }
+    let m = s.slice(i).match(/^(\d+\.?\d*|\.\d+)(E[+-]?\d+|e[+-]?\d+(?![a-z]))?/);
+    if(m){ t.push({k:"n", v:parseFloat(m[0])}); i += m[0].length; continue; }
+    m = s.slice(i).match(/^[A-Za-zα-ωΑ-Ω_][A-Za-z0-9α-ωΑ-Ω_]*/);
+    if(m){
+      let w = m[0]; i += w.length;
+      /* un nome intero che si conosce; altrimenti si spezza: «xsinx» = x sin x, «2pi» gia' e' numero + pi */
+      while(w){
+        if((noti || []).includes(w) || nomi.includes(w)){ t.push({k:"i", v:w}); break; }
+        const cifre = w.match(/^\d+/);
+        if(cifre){ t.push({k:"n", v:+cifre[0]}); w = w.slice(cifre[0].length); continue; }
+        const n = nomi.find(z => w.startsWith(z));
+        if(!n) throw new Error("non conosco «" + w + "»");
+        t.push({k:"i", v:n}); w = w.slice(n.length);
+      }
+      continue;
+    }
+    if("+-*/^()!;=".includes(c)){ t.push({k:c}); i++; continue; }
+    if(c === "%"){ t.push({k:"%"}); i++; continue; }
+    throw new Error("il segno «" + c + "» non si usa");
+  }
+  return t;
+}
+const N = v => ({t:"n", v:v}), V = n => ({t:"v", n:n}), B = (op, a, b) => ({t:"b", op:op, a:a, b:b}), U = a => ({t:"u", a:a}), F = (n, a) => ({t:"f", n:n, a:a});
+function analizza(testo, noti){
+  const t = lessico(testo, noti); let p = 0;
+  const vedi = () => t[p], prendi = k => { const x = t[p]; if(!x || (k && x.k !== k)) throw new Error(k === ")" ? "manca una parentesi chiusa" : "l’espressione non è finita"); p++; return x; };
+  const iniziaFattore = x => x && (x.k === "n" || x.k === "i" || x.k === "(");
+  function primario(){
+    const x = vedi(); if(!x) throw new Error("l’espressione non è finita");
+    if(x.k === "n"){ p++; return N(x.v); }
+    if(x.k === "("){ p++; const e = espr(0); prendi(")"); return e; }
+    if(x.k === "-"){ p++; return U(espr(3)); }
+    if(x.k === "+"){ p++; return espr(3); }
+    if(x.k === "i"){
+      p++; const nome = ALIAS_F[x.v] || x.v;
+      if(FUNZ[nome]){
+        if(vedi() && vedi().k === "("){ p++; const a = espr(0);
+          if(vedi() && vedi().k === ";"){ p++; const b = espr(0); prendi(")"); if(nome === "log") return B("/", F("ln", b), F("ln", a)); if(nome === "sqrt") return B("^", a, B("/", N(1), b)); throw new Error(nome + " vuole un numero solo"); }
+          prendi(")"); return F(nome, a); }
+        return F(nome, espr(4));      /* «sen x», «ln 2x»: vale fino alla potenza */
+      }
+      if(x.v === "pi") return N(Math.PI);
+      if(x.v === "e" && !(noti || []).includes("e")) return N(Math.E);
+      return V(x.v);
+    }
+    throw new Error("qui manca un numero");
+  }
+  function espr(min){
+    let a = primario();
+    for(;;){
+      const x = vedi(); if(!x) break;
+      if(x.k === "!"){ p++; a = F("fact", a); continue; }
+      if(x.k === "%"){ p++; a = B("/", a, N(100)); continue; }
+      let op = null, pr = 0, destra = false;
+      if(x.k === "+" || x.k === "-"){ op = x.k; pr = 1; }
+      else if(x.k === "*" || x.k === "/"){ op = x.k; pr = 2; }
+      else if(x.k === "^"){ op = "^"; pr = 4; destra = true; }
+      else if(iniziaFattore(x)){ op = "*"; pr = 2; }    /* 2x, 3(x+1), (x+1)(x-1) */
+      else break;
+      if(pr < min) break;
+      if(x.k === op) p++;
+      const b = op === "^" ? espr(destra ? pr : pr + 1) : espr(pr + 1);
+      a = B(op, a, b);
+    }
+    return a;
+  }
+  const e = espr(0);
+  if(p < t.length) throw new Error(t[p].k === ")" ? "c’è una parentesi chiusa in più" : t[p].k === "=" ? "c’è un uguale: qui va un’espressione" : "non capisco dopo «" + (t[p].v || t[p].k) + "»");
+  return e;
+}
+function valuta(n, amb, gradi){
+  amb = amb || {};
+  switch(n.t){
+    case "n": return n.v;
+    case "v": if(n.n in amb) return amb[n.n]; throw new Error("manca il valore di " + bello(n.n));
+    case "u": return -valuta(n.a, amb, gradi);
+    case "b": { const a = valuta(n.a, amb, gradi), b = valuta(n.b, amb, gradi);
+      if(n.op === "+") return a + b; if(n.op === "-") return a - b; if(n.op === "*") return a * b; if(n.op === "/") return a / b;
+      if(a < 0 && Math.abs(b) < 1 && Math.abs(b) > 0){ const q = Math.round(1 / b); if(Math.abs(1 / b - q) < 1e-9 && q % 2) return -Math.pow(-a, b); }   /* radice dispari di un negativo */
+      return Math.pow(a, b); }
+    case "f": { let a = valuta(n.a, amb, gradi);
+      if(gradi && TRIG.has(n.n)) a = a * Math.PI / 180;
+      let r = FUNZ[n.n](a);
+      if(gradi && TRIG_INV.has(n.n)) r = r * 180 / Math.PI;
+      if(gradi && n.n === "tan" && Math.abs(Math.cos(a)) < 1e-12) return NaN;
+      if(TRIG.has(n.n) && Math.abs(r) < 1e-15) r = 0;
+      return r; }
+  }
+  return NaN;
+}
+const conX = (n, x) => n.t === "v" ? n.n === x : n.t === "n" ? false : n.t === "u" || n.t === "f" ? conX(n.a, x) : conX(n.a, x) || conX(n.b, x);
+const quanteX = (n, x) => n.t === "v" ? (n.n === x ? 1 : 0) : n.t === "n" ? 0 : n.t === "u" || n.t === "f" ? quanteX(n.a, x) : quanteX(n.a, x) + quanteX(n.b, x);
+const uguali = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* ---------- semplificare e derivare ---------- */
+function semplifica(n){
+  if(n.t === "u"){ const a = semplifica(n.a); if(a.t === "n") return N(-a.v); if(a.t === "u") return a.a; return U(a); }
+  if(n.t === "f"){ const a = semplifica(n.a); if(a.t === "n" && !["fact"].includes(n.n)){ const r = FUNZ[n.n](a.v); if(Number.isInteger(r)) return N(r); } return F(n.n, a); }
+  if(n.t !== "b") return n;
+  let a = semplifica(n.a), b = semplifica(n.b);
+  const num = x => x.t === "n", z = x => num(x) && x.v === 0, uno = x => num(x) && x.v === 1;
+  const pulito = v => Number.isInteger(v) || Math.abs(v * 1e6 - Math.round(v * 1e6)) < 1e-9;
+  const spec = x => num(x) && (Math.abs(x.v - Math.PI) < 1e-12 || Math.abs(x.v - Math.E) < 1e-12);   /* π ed e restano lettere */
+  switch(n.op){
+    case "+":
+      if(z(a)) return b; if(z(b)) return a;
+      if(num(a) && num(b) && !spec(a) && !spec(b)) return N(a.v + b.v);
+      if(b.t === "u") return semplifica(B("-", a, b.a));
+      if(num(b) && b.v < 0) return B("-", a, N(-b.v));
+      if(uguali(a, b)) return semplifica(B("*", N(2), a));
+      return B("+", a, b);
+    case "-":
+      if(z(b)) return a; if(z(a)) return semplifica(U(b));
+      if(num(a) && num(b) && !spec(a) && !spec(b)) return N(a.v - b.v);
+      if(b.t === "u") return semplifica(B("+", a, b.a));
+      if(num(b) && b.v < 0) return B("+", a, N(-b.v));
+      if(uguali(a, b)) return N(0);
+      return B("-", a, b);
+    case "*":
+      if(z(a) || z(b)) return N(0); if(uno(a)) return b; if(uno(b)) return a;
+      if(num(a) && num(b) && !spec(a) && !spec(b)) return N(a.v * b.v);
+      if(num(b) && (!num(a) || (spec(a) && !spec(b)))) return semplifica(B("*", b, a));
+      if(a.t === "u") return semplifica(U(B("*", a.a, b)));
+      if(b.t === "u") return semplifica(U(B("*", a, b.a)));
+      if(num(a) && a.v === -1) return semplifica(U(b));
+      if(num(a) && !spec(a) && b.t === "b" && b.op === "*" && num(b.a) && !spec(b.a)) return semplifica(B("*", N(a.v * b.a.v), b.b));
+      if(num(a) && b.t === "b" && b.op === "/" && num(b.a)) return semplifica(B("/", N(a.v * b.a.v), b.b));
+      if(uguali(a, b)) return B("^", a, N(2));
+      if(b.t === "b" && b.op === "^" && uguali(a, b.a) && num(b.b)) return B("^", a, N(b.b.v + 1));
+      if(a.t === "b" && a.op === "^" && uguali(a.a, b) && num(a.b)) return B("^", b, N(a.b.v + 1));
+      if(a.t === "b" && a.op === "^" && b.t === "b" && b.op === "^" && uguali(a.a, b.a) && num(a.b) && num(b.b)) return B("^", a.a, N(a.b.v + b.b.v));
+      if(b.t === "b" && b.op === "/" && uno(b.a)) return semplifica(B("/", a, b.b));
+      if(a.t === "b" && a.op === "/" && uno(a.a)) return semplifica(B("/", b, a.b));
+      return B("*", a, b);
+    case "/":
+      if(z(a)) return N(0); if(uno(b)) return a;
+      if(num(a) && num(b) && !spec(a) && !spec(b) && pulito(a.v / b.v)) return N(a.v / b.v);
+      if(num(a) && num(b)){ const g = mcd(a.v, b.v); if(g > 1) return B("/", N(a.v / g), N(b.v / g)); }
+      if(uguali(a, b)) return N(1);
+      if(a.t === "u") return semplifica(U(B("/", a.a, b)));
+      if(b.t === "u") return semplifica(U(B("/", a, b.a)));
+      if(a.t === "b" && a.op === "/") return semplifica(B("/", a.a, B("*", a.b, b)));
+      if(b.t === "b" && b.op === "^" && uguali(a, b.a) && num(b.b)) return semplifica(B("/", N(1), B("^", a, N(b.b.v - 1))));
+      if(a.t === "b" && a.op === "^" && uguali(a.a, b) && num(a.b)) return semplifica(B("^", b, N(a.b.v - 1)));
+      return B("/", a, b);
+    case "^":
+      if(z(b)) return N(1); if(uno(b)) return a; if(uno(a)) return N(1);
+      if(num(a) && num(b) && pulito(Math.pow(a.v, b.v)) && Math.abs(Math.pow(a.v, b.v)) < 1e9) return N(Math.pow(a.v, b.v));
+      if(a.t === "b" && a.op === "^" && num(a.b) && num(b)) return B("^", a.a, N(a.b.v * b.v));
+      if(num(b) && b.v === 0.5) return F("sqrt", a);
+      if(a.t === "f" && a.n === "sqrt" && num(b) && b.v === 2) return a.a;
+      return B("^", a, b);
+  }
+  return B(n.op, a, b);
+}
+function mcd(a, b){ if(!Number.isInteger(a) || !Number.isInteger(b)) return 1; a = Math.abs(a); b = Math.abs(b); while(b){ [a, b] = [b, a % b]; } return a; }
+function deriva(n, x){
+  const d = m => deriva(m, x), c = m => !conX(m, x);
+  switch(n.t){
+    case "n": return N(0);
+    case "v": return N(n.n === x ? 1 : 0);
+    case "u": return U(d(n.a));
+    case "b": {
+      const a = n.a, b = n.b;
+      if(n.op === "+" || n.op === "-") return B(n.op, d(a), d(b));
+      if(n.op === "*"){ if(c(a)) return B("*", a, d(b)); if(c(b)) return B("*", d(a), b); return B("+", B("*", d(a), b), B("*", a, d(b))); }
+      if(n.op === "/"){ if(c(b)) return B("/", d(a), b); if(c(a)) return U(B("/", B("*", a, d(b)), B("^", b, N(2)))); return B("/", B("-", B("*", d(a), b), B("*", a, d(b))), B("^", b, N(2))); }
+      if(n.op === "^"){
+        if(c(b)) return B("*", B("*", b, B("^", a, semplifica(B("-", b, N(1))))), d(a));
+        if(c(a)) return B("*", B("*", n, F("ln", a)), d(b));
+        return B("*", n, B("+", B("*", d(b), F("ln", a)), B("/", B("*", b, d(a)), a)));
+      }
+      break; }
+    case "f": {
+      const u = n.a, du = d(u); let g;
+      switch(n.n){
+        case "sin": g = F("cos", u); break; case "cos": g = U(F("sin", u)); break;
+        case "tan": g = B("/", N(1), B("^", F("cos", u), N(2))); break; case "cot": g = U(B("/", N(1), B("^", F("sin", u), N(2)))); break;
+        case "asin": g = B("/", N(1), F("sqrt", B("-", N(1), B("^", u, N(2))))); break;
+        case "acos": g = U(B("/", N(1), F("sqrt", B("-", N(1), B("^", u, N(2)))))); break;
+        case "atan": g = B("/", N(1), B("+", N(1), B("^", u, N(2)))); break;
+        case "sinh": g = F("cosh", u); break; case "cosh": g = F("sinh", u); break; case "tanh": g = B("/", N(1), B("^", F("cosh", u), N(2))); break;
+        case "ln": g = B("/", N(1), u); break; case "log": g = B("/", N(1), B("*", u, F("ln", N(10)))); break; case "log2": g = B("/", N(1), B("*", u, F("ln", N(2)))); break;
+        case "exp": g = F("exp", u); break;
+        case "sqrt": g = B("/", N(1), B("*", N(2), F("sqrt", u))); break;
+        case "cbrt": g = B("/", N(1), B("*", N(3), B("^", F("cbrt", u), N(2)))); break;
+        case "abs": g = B("/", u, F("abs", u)); break;
+        default: g = N(0);
+      }
+      return B("*", g, du); }
+  }
+  return N(NaN);
+}
+const derivata = (n, x) => ordinaEspr(semplifica(semplifica(deriva(n, x || "x"))));
+
+/* ---------- mettere in ordine come a scuola: polinomi sviluppati, fattori comuni raccolti, frazioni ridotte ---------- */
+function poli(n){                     /* i coefficienti del polinomio in x (indice = grado), o null */
+  if(n._p) return n._p;
+  if(n.t === "n") return [n.v];
+  if(n.t === "v") return n.n === "x" ? [0, 1] : null;
+  if(n.t === "u"){ const a = poli(n.a); return a && a.map(c => -c); }
+  if(n.t !== "b") return null;
+  const a = poli(n.a), b = n.op === "^" ? null : poli(n.b);
+  if(n.op === "+" || n.op === "-"){ if(!a || !b) return null; const r = []; for(let i = 0; i < Math.max(a.length, b.length); i++) r[i] = (a[i] || 0) + (n.op === "+" ? 1 : -1) * (b[i] || 0); return r; }
+  if(n.op === "*"){ if(!a || !b) return null; const r = new Array(a.length + b.length - 1).fill(0); a.forEach((x, i) => b.forEach((y, j) => { r[i + j] += x * y; })); return r; }
+  if(n.op === "/"){ const d = poli(n.b); if(!a || !d || d.length !== 1 || !d[0]) return null; return a.map(c => c / d[0]); }
+  if(n.op === "^"){ if(!a || n.b.t !== "n" || !Number.isInteger(n.b.v) || n.b.v < 0 || n.b.v > 12) return null; let r = [1]; for(let k = 0; k < n.b.v; k++) r = poli(B("*", {t:"n", v:0, _p:r}, n.a)) || r; return r; }
+  return null;
+}
+function polTaglia(c){ c = c.map(v => Math.abs(v) < 1e-12 ? 0 : +v.toPrecision(12)); while(c.length > 1 && !c[c.length - 1]) c.pop(); return c; }
+function daPoli(c){
+  c = polTaglia(c); let out = null;
+  for(let k = c.length - 1; k >= 0; k--){ const v = c[k]; if(!v) continue;
+    const xk = k === 0 ? null : k === 1 ? V("x") : B("^", V("x"), N(k));
+    const t = !xk ? N(Math.abs(v)) : Math.abs(v) === 1 ? xk : B("*", N(Math.abs(v)), xk);
+    out = !out ? (v < 0 ? U(t) : t) : B(v < 0 ? "-" : "+", out, t); }
+  return out || N(0);
+}
+function polDividi(a, d){             /* a / d esatta, o null */
+  a = polTaglia(a.slice()); d = polTaglia(d); if(d.length < 2 || a.length < d.length) return null;
+  const q = new Array(a.length - d.length + 1).fill(0);
+  for(let i = a.length - 1; i >= d.length - 1; i--){ const c = a[i] / d[d.length - 1]; q[i - d.length + 1] = c; for(let j = 0; j < d.length; j++) a[i - d.length + 1 + j] -= c * d[j]; }
+  return a.slice(0, d.length - 1).every(v => Math.abs(v) < 1e-9) ? q : null;
+}
+function termini(n, segno, out){      /* la somma divisa nei suoi termini col segno */
+  out = out || [];
+  if(n.t === "b" && (n.op === "+" || n.op === "-")){ termini(n.a, segno, out); termini(n.b, n.op === "-" ? -segno : segno, out); }
+  else if(n.t === "u") termini(n.a, -segno, out);
+  else out.push({s:segno, n:n});
+  return out;
+}
+function fattori(n, out){ out = out || []; if(n.t === "b" && n.op === "*"){ fattori(n.a, out); fattori(n.b, out); } else out.push(n); return out; }
+function ordinaEspr(n){
+  if(n.t === "u"){ const a = ordinaEspr(n.a); if(a.t === "n") return N(-a.v);
+    if(a.t === "b" && a.op === "/"){ const q = poli(a.a); if(q && polTaglia(q).some(v => v < 0)) return B("/", daPoli(q.map(v => -v)), a.b); }
+    const q = poli(a); if(q) return daPoli(q.map(v => -v));
+    return U(a); }
+  if(n.t === "f") return F(n.n, ordinaEspr(n.a));
+  if(n.t !== "b") return n;
+  if(n.op === "/"){
+    let a = ordinaEspr(n.a), b = ordinaEspr(n.b);
+    /* il denominatore P^k e il numeratore divisibile per P: si semplifica */
+    let base = b, k = 1; if(b.t === "b" && b.op === "^" && b.b.t === "n" && Number.isInteger(b.b.v)){ base = b.a; k = b.b.v; }
+    const pa = poli(a), pb = poli(base);
+    if(pa && pb && pb.length > 1){ let q = pa; while(k > 0){ const r = polDividi(q, pb); if(!r) break; q = r; k--; }
+      if(k === 0) return daPoli(q);
+      a = daPoli(q); b = k === 1 ? base : B("^", base, N(k)); }
+    else if(pa) a = daPoli(pa);
+    if(a.t === "u") return U(B("/", a.a, b));
+    return B("/", a, b);
+  }
+  if(n.op === "^") return B("^", ordinaEspr(n.a), n.b.t === "n" ? n.b : ordinaEspr(n.b));
+  const p = poli(n); if(p) return daPoli(p);
+  if(n.op === "*" || n.op === "+" || n.op === "-"){
+    /* i termini: coefficiente polinomiale per il resto; i termini col resto uguale si sommano */
+    const gruppi = new Map();
+    termini(n, 1, []).forEach(t => {
+      const fs = fattori(t.n); let c = [t.s]; const resto = [];
+      fs.forEach(f => { const q = poli(f); if(q){ const r = new Array(c.length + q.length - 1).fill(0); c.forEach((x, i) => q.forEach((y, j) => { r[i + j] += x * y; })); c = r; } else resto.push(ordinaEspr(f)); });
+      const chiave = resto.map(f => JSON.stringify(f)).sort().join("·");
+      const g = gruppi.get(chiave) || {c:[0], r:resto};
+      const sum = []; for(let i = 0; i < Math.max(g.c.length, c.length); i++) sum[i] = (g.c[i] || 0) + (c[i] || 0);
+      g.c = sum; gruppi.set(chiave, g);
+    });
+    if(gruppi.size === 1 && [...gruppi.values()][0].r.length === 0) return daPoli([...gruppi.values()][0].c);
+    let out = null;
+    gruppi.forEach(g => {
+      const c = polTaglia(g.c); if(c.length === 1 && !c[0]) return;
+      const r = g.r.reduce((x, f) => x ? B("*", x, f) : f, null);
+      let neg = false, t;
+      const nonZero = c.filter(v => v).length;
+      if(!r) t = daPoli(c);
+      else if(c.length === 1 && Math.abs(c[0]) === 1){ t = r; neg = c[0] < 0; }
+      else if(nonZero === 1){ const k = c.length - 1, v = c[k]; neg = v < 0; const m = daPoli(c.map(z => Math.abs(z))); t = B("*", m, r); }
+      else { const pc = c[c.length - 1] < 0 && c.every(v => v <= 0); t = B("*", daPoli(pc ? c.map(z => -z) : c), r); neg = pc; }
+      if(t.t === "u"){ neg = !neg; t = t.a; }
+      out = !out ? (neg ? U(t) : t) : B(neg ? "-" : "+", out, t);
+    });
+    return out || N(0);
+  }
+  return B(n.op, ordinaEspr(n.a), ordinaEspr(n.b));
+}
+
+/* ---------- scrivere bene numeri ed espressioni ---------- */
+const SUP = {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
+const SUB = {"0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉"};
+const GRECO = {th:"θ", th1:"θ₁", th2:"θ₂", mu:"μ", mu0:"μ₀", rho:"ρ", lam:"λ", alpha:"α", w:"ω", DT:"ΔT", DL:"ΔL", Ds:"Δs", Dt:"Δt", Dv:"Δv", eta:"η", eps0:"ε₀", phi:"φ", pi:"π"};
+function bello(nome){ if(GRECO[nome]) return GRECO[nome]; const m = String(nome).match(/^([A-Za-z]+?)(\d+)$/); return m ? m[1] + m[2].split("").map(c => SUB[c]).join("") : nome; }
+function numero(v, cifre){
+  if(v === Infinity) return "+∞"; if(v === -Infinity) return "−∞"; if(typeof v !== "number" || isNaN(v)) return "non definito";
+  if(Math.abs(v) < 1e-13) return "0";
+  cifre = cifre || 10;
+  const e = Math.floor(Math.log10(Math.abs(v)));
+  if(e >= 10 || e <= -6){ const m = v / Math.pow(10, e); return (+m.toPrecision(Math.min(cifre, 8))).toString().replace(".", ",").replace("-", "−") + " × 10" + String(e).split("").map(c => SUP[c]).join(""); }
+  return (+v.toPrecision(cifre)).toString().replace(".", ",").replace("-", "−");
+}
+function frazione(v){
+  if(!isFinite(v)) return numero(v);
+  if(Math.abs(v - Math.round(v)) < 1e-9) return numero(Math.round(v));
+  for(let q = 2; q <= 24; q++){ const p = Math.round(v * q); if(Math.abs(v - p / q) < 1e-9 && mcd(p, q) === 1) return (p < 0 ? "−" : "") + Math.abs(p) + "/" + q; }
+  const r2 = v * v; for(const k of [2, 3, 5, 6, 7]) for(let q = 1; q <= 4; q++){ const a = Math.sqrt(r2 * q * q / k); if(Math.abs(a - Math.round(a)) < 1e-9 && Math.round(a) > 0)
+    return (v < 0 ? "−" : "") + (Math.round(a) === 1 ? "" : Math.round(a)) + "√" + k + (q > 1 ? "/" + q : "") + " ≈ " + numero(v, 5); }
+  return "≈ " + numero(v, 6);
+}
+const PREC = {"+":1, "-":1, "*":2, "/":2, "^":4};
+const NOME_F = {sin:"sen", cos:"cos", tan:"tg", cot:"cotg", asin:"arcsen", acos:"arccos", atan:"arctg", sinh:"senh", cosh:"cosh", tanh:"tgh", ln:"ln", log:"log", log2:"log₂", fact:"!", floor:"⌊⌋", ceil:"⌈⌉", round:"arrotonda", sign:"segno"};
+function scrivi(n, dentro){
+  dentro = dentro || 0;
+  const avvolgi = (s, p) => p < dentro ? "(" + s + ")" : s;
+  switch(n.t){
+    case "n": { if(Math.abs(n.v - Math.PI) < 1e-12) return "π"; if(Math.abs(n.v - Math.E) < 1e-12) return "e";
+      const s = Number.isInteger(n.v) ? String(n.v) : numero(n.v, 6); return n.v < 0 ? avvolgi(s.replace("-", "−"), 3) : s; }
+    case "v": return bello(n.n);
+    case "u": return avvolgi("−" + scrivi(n.a, n.a.t === "b" && (n.a.op === "*" || n.a.op === "/") ? 2 : 3), 2);
+    case "f": {
+      if(n.n === "sqrt") return "√" + (n.a.t === "v" || n.a.t === "n" ? scrivi(n.a, 5) : "(" + scrivi(n.a) + ")");
+      if(n.n === "cbrt") return "∛(" + scrivi(n.a) + ")";
+      if(n.n === "abs") return "|" + scrivi(n.a) + "|";
+      if(n.n === "exp") return "e^" + (n.a.t === "v" || n.a.t === "n" ? scrivi(n.a, 5) : "(" + scrivi(n.a) + ")");
+      if(n.n === "fact") return scrivi(n.a, 5) + "!";
+      return (NOME_F[n.n] || n.n) + "(" + scrivi(n.a) + ")"; }
+    case "b": {
+      const p = PREC[n.op];
+      if(n.op === "^"){
+        const base = scrivi(n.a, 5);
+        if(n.b.t === "n" && Number.isInteger(n.b.v) && n.b.v >= 0 && n.b.v < 10) return avvolgi(base + SUP[String(n.b.v)], 4);
+        if(n.b.t === "n" && n.b.v === -1) return avvolgi(base + "⁻¹", 4);
+        return avvolgi(base + "^" + (n.b.t === "n" || n.b.t === "v" ? scrivi(n.b, 5) : "(" + scrivi(n.b) + ")"), 4);
+      }
+      if(n.op === "*"){
+        const a = scrivi(n.a, 2), b = scrivi(n.b, 3);
+        const attacca = n.a.t === "n" && (n.b.t === "v" || n.b.t === "f" || (n.b.t === "n" && Math.abs(n.b.v - Math.PI) < 1e-12) || (n.b.t === "b" && n.b.op === "^" && n.b.a.t !== "n"));
+        return avvolgi(attacca ? a + b : a + "·" + b, 2);
+      }
+      if(n.op === "/") return avvolgi(scrivi(n.a, 2) + "/" + scrivi(n.b, 3), 2);
+      return avvolgi(scrivi(n.a, 1) + " " + (n.op === "-" ? "−" : "+") + " " + scrivi(n.b, n.op === "-" ? 2 : 1), 1);
+    }
+  }
+  return "?";
+}
+
+/* ---------- risolvere: isolare l'incognita, poi i numeri ---------- */
+const INVERSA = {sin:"asin", cos:"acos", tan:"atan", asin:"sin", acos:"cos", atan:"tan", ln:"exp", exp:"ln", sinh:"asinh"};
+function isola(sx, dx, x){
+  if(quanteX(sx, x) + quanteX(dx, x) !== 1) return null;
+  let nodo = conX(sx, x) ? sx : dx, altro = conX(sx, x) ? dx : sx, segno = false;
+  for(let giri = 0; giri < 60 && !(nodo.t === "v" && nodo.n === x); giri++){
+    if(nodo.t === "u"){ altro = U(altro); nodo = nodo.a; continue; }
+    if(nodo.t === "f"){
+      if(nodo.n === "sqrt"){ altro = B("^", altro, N(2)); nodo = nodo.a; continue; }
+      if(nodo.n === "log"){ altro = B("^", N(10), altro); nodo = nodo.a; continue; }
+      if(!INVERSA[nodo.n] || !FUNZ[INVERSA[nodo.n]]) return null;
+      altro = F(INVERSA[nodo.n], altro); nodo = nodo.a; continue;
+    }
+    if(nodo.t !== "b") return null;
+    const inA = conX(nodo.a, x), a = nodo.a, b = nodo.b;
+    if(nodo.op === "+"){ altro = B("-", altro, inA ? b : a); nodo = inA ? a : b; }
+    else if(nodo.op === "-"){ if(inA){ altro = B("+", altro, b); nodo = a; } else { altro = B("-", a, altro); nodo = b; } }
+    else if(nodo.op === "*"){ altro = B("/", altro, inA ? b : a); nodo = inA ? a : b; }
+    else if(nodo.op === "/"){ if(inA){ altro = B("*", altro, b); nodo = a; } else { altro = B("/", a, altro); nodo = b; } }
+    else if(nodo.op === "^"){
+      if(inA){ if(b.t === "n" && b.v % 2 === 0) segno = true; altro = b.t === "n" && b.v === 2 ? F("sqrt", altro) : B("^", altro, B("/", N(1), b)); nodo = a; }
+      else { altro = B("/", F("ln", altro), F("ln", a)); nodo = b; }
+    } else return null;
+  }
+  return {formula:semplifica(altro), piuMeno:segno};
+}
+function radici(g, da, a, passi){
+  const out = [], pts = [];
+  if(da === undefined){
+    for(let k = -12; k <= 13; k++) for(const m of [1, 1.5, 2, 3, 5, 7]){ const v = m * Math.pow(10, k); pts.push(v, -v); }
+    pts.push(0); pts.sort((p, q) => p - q);
+  } else { passi = passi || 2000; for(let i = 0; i <= passi; i++) pts.push(da + (a - da) * i / passi); }
+  const val = pts.map(p => { try{ return g(p); }catch(e){ return NaN; } });
+  const metti = r => { if(isFinite(r) && !out.some(z => Math.abs(z - r) <= 1e-9 * Math.max(1, Math.abs(r)))) out.push(r); };
+  for(let i = 0; i < pts.length; i++){
+    if(val[i] === 0) metti(pts[i]);
+    if(i && isFinite(val[i]) && isFinite(val[i - 1]) && val[i] * val[i - 1] < 0){
+      let l = pts[i - 1], r = pts[i], fl = val[i - 1];
+      for(let k = 0; k < 200; k++){ const m = (l + r) / 2, fm = g(m); if(!isFinite(fm)) break; if(fm === 0){ l = r = m; break; } if(fm * fl < 0) r = m; else { l = m; fl = fm; } if(Math.abs(r - l) <= 1e-15 * Math.max(1, Math.abs(l))) break; }
+      const m = (l + r) / 2, fm = Math.abs(g(m));
+      /* un salto (polo) cambia segno ma non e' uno zero */
+      if(isFinite(fm) && fm < 1e-6 * Math.max(1, Math.abs(val[i]), Math.abs(val[i - 1]))) metti(m);
+    }
+  }
+  return out.sort((p, q) => p - q);
+}
+
+/* ---------- la pagina ---------- */
+function calcolaHtml(){
+  const parti = [["calcola", "Calcola"], ["funzioni", "Funzioni"], ["fisica", "Fisica"]];
+  let h = '<div class="barraPiano barraLez"><div class="segmenti" role="group" aria-label="Calcolatrice">' + parti.map(([k, t]) =>
+    '<button type="button" class="' + (CALC.parte === k ? "su" : "") + '" aria-pressed="' + (CALC.parte === k) + '" onclick="CALC.parte=\'' + k + '\';salvaCalc();render()">' + t + '</button>').join("") + '</div></div>';
+  if(CALC.parte === "funzioni") return h + funzioniHtml();
+  if(CALC.parte === "fisica") return h + fisicaHtml();
+  return h + scientificaHtml();
+}
+const TASTI = [
+  ["sen", "sin("], ["cos", "cos("], ["tg", "tan("], ["ln", "ln("], ["log", "log("],
+  ["sen⁻¹", "asin("], ["cos⁻¹", "acos("], ["tg⁻¹", "atan("], ["√", "√("], ["xʸ", "^"],
+  ["π", "π"], ["e", "e"], ["(", "("], [")", ")"], ["x²", "^2"],
+  ["7", "7"], ["8", "8"], ["9", "9"], ["÷", "÷"], ["⌫", "⌫"],
+  ["4", "4"], ["5", "5"], ["6", "6"], ["×", "×"], ["C", "C"],
+  ["1", "1"], ["2", "2"], ["3", "3"], ["−", "−"], ["ans", "ans"],
+  ["0", "0"], [",", ","], ["×10ˣ", "E"], ["+", "+"], ["=", "="]
+];
+function scientificaHtml(){
+  return '<section class="carta calc"><div class="calcSopra"><button type="button" class="tasto piccolo chiaro" onclick="CALC.gradi=!CALC.gradi;salvaCalc();render()" aria-label="Angoli in ' + (CALC.gradi ? 'gradi' : 'radianti') + '">' + (CALC.gradi ? 'GRADI' : 'RAD') + '</button>' +
+    '<span class="piccolo">' + (CALC.gradi ? 'angoli in gradi (°)' : 'angoli in radianti') + '</span></div>' +
+    '<input id="calcIn" class="calcIn" inputmode="none" autocomplete="off" spellcheck="false" aria-label="Calcolo" value="' + esc(CALC.ultimo || "") + '" oninput="CALC.ultimo=this.value;anteprimaCalc()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ugualeCalc();}">' +
+    '<div class="calcRis" id="calcRis" aria-live="polite"></div>' +
+    '<div class="tastiera">' + TASTI.map(([t, v]) => '<button type="button" class="' + (/^[0-9,]$/.test(v) ? 'cifra' : v === "=" ? 'uguale' : v === "C" || v === "⌫" ? 'canc' : '') + '" onclick="tastoCalc(' + esc(JSON.stringify(v)) + ')">' + esc(t) + '</button>').join("") + '</div></section>' +
+    (CALC.storia.length ? '<section class="carta"><h3><span>I calcoli fatti</span><button class="link" type="button" onclick="CALC.storia=[];salvaCalc();render()">Cancella</button></h3>' +
+      CALC.storia.slice().reverse().map((z, i) => '<button type="button" class="storiaRiga" onclick="riusaCalc(' + (CALC.storia.length - 1 - i) + ')"><span>' + esc(z.e) + '</span><b>= ' + esc(z.r) + '</b></button>').join("") + '</section>' : '') +
+    '<p class="piccolo">Si scrive anche con la tastiera: «2(3+4)», «sen 30», «3:4», «5!», «2,5E3» = 2500, «radice cubica» con «cbrt(27)». Tocca un calcolo fatto per riprenderlo.</p>';
+}
+function tastoCalc(v){
+  const c = document.getElementById("calcIn"); if(!c) return;
+  if(v === "=") return ugualeCalc();
+  if(v === "C"){ c.value = ""; }
+  else if(v === "⌫"){ const i = c.selectionStart ?? c.value.length; if(i > 0){ c.value = c.value.slice(0, i - 1) + c.value.slice(i); c.setSelectionRange(i - 1, i - 1); } }
+  else { const i = c.selectionStart ?? c.value.length, j = c.selectionEnd ?? i; c.value = c.value.slice(0, i) + v + c.value.slice(j); c.setSelectionRange(i + v.length, i + v.length); }
+  CALC.ultimo = c.value; anteprimaCalc(); c.focus();
+}
+function calcolaTesto(t){ const amb = {ans:CALC.ans || 0}; return valuta(analizza(t, ["ans"]), amb, CALC.gradi); }
+function anteprimaCalc(){
+  const c = document.getElementById("calcIn"), r = document.getElementById("calcRis"); if(!c || !r) return;
+  if(!c.value.trim()){ r.textContent = ""; r.className = "calcRis"; return; }
+  try{ const v = calcolaTesto(c.value); r.textContent = "= " + numero(v); r.className = "calcRis tenue"; }catch(e){ r.textContent = ""; }
+}
+function ugualeCalc(){
+  const c = document.getElementById("calcIn"), r = document.getElementById("calcRis"); if(!c || !c.value.trim()) return;
+  try{ const v = calcolaTesto(c.value); const s = numero(v);
+    r.textContent = "= " + s; r.className = "calcRis";
+    if(isFinite(v)){ CALC.ans = v; CALC.storia.push({e:c.value, r:s}); CALC.storia = CALC.storia.slice(-30); CALC.ultimo = ""; salvaCalc();
+      setTimeout(() => { render(); const r2 = document.getElementById("calcRis"); if(r2){ r2.textContent = "= " + s; r2.className = "calcRis"; } }, 0); }
+  }catch(e){ r.textContent = e.message; r.className = "calcRis errore"; }
+}
+function riusaCalc(i){ const z = CALC.storia[i]; if(!z) return; CALC.ultimo = z.e; render(); anteprimaCalc(); }
+
+/* ---------- FUNZIONI: lo studio ---------- */
+let vistaGrafico = null, ultimoStudio = null;
+function funzioniHtml(){
+  return '<section class="carta"><label class="etichetta" for="fIn">f(x) = … <span class="tenue">(oppure un’equazione in x, come 2x + 3 = 7)</span></label>' +
+    '<input id="fIn" class="calcIn piccolo" autocomplete="off" spellcheck="false" value="' + esc(CALC.funz || "") + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();studiaF();}">' +
+    '<div class="tastiRiga">' + [["x", "x"], ["xⁿ", "^"], ["x²", "^2"], ["√", "√("], ["(", "("], [")", ")"], ["sen", "sin("], ["cos", "cos("], ["tg", "tan("], ["ln", "ln("], ["eˣ", "exp("], ["|x|", "abs("], ["π", "π"], ["=", "="]].map(([t, v]) =>
+      '<button type="button" onclick="inserisci(\'fIn\',' + esc(JSON.stringify(v)) + ')">' + esc(t) + '</button>').join("") + '</div>' +
+    '<div class="tasti"><button class="tasto" type="button" onclick="studiaF()">Studia</button></div><p class="errore" id="fErr"></p></section>' +
+    '<div id="fStudio">' + (ultimoStudio || '<section class="carta"><p class="piccolo">Scrivi la funzione e premi «Studia»: condizioni di esistenza, dominio, intersezioni con gli assi, segno, limiti e asintoti, derivate, crescenza, massimi e minimi, concavità e flessi, con il grafico. ' +
+      'Sotto ci sono l’integrale definito, il limite in un punto e la retta tangente. Con un «=» risolve l’equazione.</p></section>') + '</div>';
+}
+function inserisci(id, v){ const c = document.getElementById(id); if(!c) return; const i = c.selectionStart ?? c.value.length, j = c.selectionEnd ?? i;
+  c.value = c.value.slice(0, i) + v + c.value.slice(j); c.focus(); c.setSelectionRange(i + v.length, i + v.length); }
+const intervallo = (a, b) => "(" + (a === -Infinity ? "−∞" : frazioneCorta(a)) + "; " + (b === Infinity ? "+∞" : frazioneCorta(b)) + ")";
+function frazioneCorta(v){ const s = frazione(v); return s.startsWith("≈ ") ? s.slice(2) : s.replace(/ ≈ .*/, ""); }
+function condizioni(n, out){
+  out = out || [];
+  if(n.t === "b"){ condizioni(n.a, out); condizioni(n.b, out);
+    if(n.op === "/" && conX(n.b, "x")) out.push(scrivi(n.b) + " ≠ 0");
+    if(n.op === "^" && conX(n.a, "x") && n.b.t !== "n" && !conX(n.b, "x")) out.push(scrivi(n.a) + " ≥ 0");
+    if(n.op === "^" && conX(n.b, "x") && conX(n.a, "x")) out.push(scrivi(n.a) + " > 0");
+    if(n.op === "^" && n.b.t === "n" && n.b.v < 0 && conX(n.a, "x")) out.push(scrivi(n.a) + " ≠ 0");
+    if(n.op === "^" && n.b.t === "n" && !Number.isInteger(n.b.v) && conX(n.a, "x")) out.push(scrivi(n.a) + (n.b.v > 0 ? " ≥ 0" : " > 0"));
+  }
+  if(n.t === "u") condizioni(n.a, out);
+  if(n.t === "f"){ condizioni(n.a, out); if(!conX(n.a, "x")) return out;
+    if(n.n === "sqrt") out.push(scrivi(n.a) + " ≥ 0");
+    if(n.n === "ln" || n.n === "log" || n.n === "log2") out.push(scrivi(n.a) + " > 0");
+    if(n.n === "asin" || n.n === "acos") out.push("−1 ≤ " + scrivi(n.a) + " ≤ 1");
+    if(n.n === "tan") out.push(scrivi(n.a) + " ≠ π/2 + kπ");
+    if(n.n === "cot") out.push(scrivi(n.a) + " ≠ kπ");
+  }
+  return [...new Set(out)];
+}
+function studiaF(){
+  const c = document.getElementById("fIn"), err = document.getElementById("fErr"); if(!c) return;
+  const testo = c.value.trim(); err.textContent = ""; if(!testo) return;
+  CALC.funz = testo; salvaCalc();
+  try{ ultimoStudio = testo.includes("=") ? equazioneHtml(testo) : studioHtml(testo); }
+  catch(e){ err.textContent = e.message; return; }
+  document.getElementById("fStudio").innerHTML = ultimoStudio; disegnaGrafico();
+}
+function equazioneHtml(testo){
+  const [s1, s2] = testo.split("="); if(testo.split("=").length !== 2) throw new Error("un’equazione ha un solo «=»");
+  const sx = analizza(s1, ["x"]), dx = analizza(s2, ["x"]);
+  if(!conX(sx, "x") && !conX(dx, "x")) throw new Error("nell’equazione manca la x");
+  const g = x => valuta(sx, {x:x}) - valuta(dx, {x:x});
+  const iso = isola(sx, dx, "x"), r = radici(g, -1000, 1000, 40000).filter(z => Math.abs(g(z)) < 1e-7);
+  let h = '<section class="carta"><h3>Equazione</h3><p class="formula">' + esc(scrivi(sx) + " = " + scrivi(dx)) + '</p>';
+  const pc = poli(B("-", sx, dx)), gr = pc ? polTaglia(pc) : null;
+  if(gr && gr.length === 3){
+    const [c, bb, aa] = gr, D = bb * bb - 4 * aa * c, f2 = v => frazioneCorta(v);
+    h += '<p>È di secondo grado: <span class="formula">' + esc(scrivi(daPoli(gr))) + ' = 0</span><br>a = ' + esc(f2(aa)) + ', b = ' + esc(f2(bb)) + ', c = ' + esc(f2(c)) +
+      '<br>Δ = b² − 4ac = ' + esc(f2(D)) + (D > 1e-12 ? ' &gt; 0: due soluzioni' : Math.abs(D) <= 1e-12 ? ' = 0: due soluzioni uguali' : ' &lt; 0: nessuna soluzione reale') +
+      (D >= -1e-12 ? '<br><span class="formula">x = (−b ± √Δ) / (2a)</span>' : '') + '</p>';
+  } else if(gr && gr.length === 2) h += '<p>È di primo grado: <span class="formula">' + esc(scrivi(daPoli(gr))) + ' = 0</span>, quindi x = −c/b</p>';
+  else if(iso) h += '<p>Isolando la x: <b class="formula">x = ' + (iso.piuMeno ? "± " : "") + esc(scrivi(iso.formula)) + '</b></p>';
+  h += r.length ? '<p>' + (r.length === 1 ? 'Soluzione' : 'Soluzioni') + ' (cercate fra −1000 e 1000):</p><ul class="esiti">' + r.slice(0, 12).map(z => '<li><b>x = ' + esc(frazione(z)) + '</b></li>').join("") + '</ul>' + (r.length > 12 ? '<p class="piccolo">e altre ' + (r.length - 12) + '</p>' : '')
+    : '<p><b>Nessuna soluzione</b> fra −1000 e 1000.</p>';
+  return h + '<p class="piccolo">Verifica: metti ogni soluzione al posto della x e controlla che i due lati siano uguali.</p></section>';
+}
+function studioHtml(testo){
+  const f = analizza(testo, ["x"]);
+  if(!conX(f, "x")) throw new Error("nella funzione manca la x");
+  const ff = x => { try{ const v = valuta(f, {x:x}); return isFinite(v) ? v : NaN; }catch(e){ return NaN; } };
+  const d1 = derivata(f), d2 = derivata(d1);
+  const f1 = x => { try{ const v = valuta(d1, {x:x}); return isFinite(v) ? v : NaN; }catch(e){ return NaN; } };
+  const f2 = x => { try{ const v = valuta(d2, {x:x}); return isFinite(v) ? v : NaN; }catch(e){ return NaN; } };
+  const L = 60, P = 24000, xs = [], ys = [];
+  for(let i = 0; i <= P; i++){ const x = -L + 2 * L * i / P; xs.push(x); ys.push(ff(x)); }
+  /* il dominio: dove la funzione ha un valore; i bordi si stringono; i poli isolati si cercano dove |f| esplode */
+  const bordi = [];
+  const affina = (ok, ko) => { for(let k = 0; k < 90; k++){ const m = (ok + ko) / 2; if(!isNaN(ff(m))) ok = m; else ko = m; } return +ok.toFixed(10); };
+  let pezzi = [], ini = null;
+  for(let i = 0; i <= P; i++){
+    const ok = !isNaN(ys[i]);
+    if(ok && ini === null) ini = i === 0 ? -Infinity : affina(xs[i], xs[i - 1]);
+    if(!ok && ini !== null){ pezzi.push([ini, affina(xs[i - 1], xs[i])]); ini = null; }
+  }
+  if(ini !== null) pezzi.push([ini, Infinity]);
+  const poli = [];
+  for(let i = 1; i < P; i++){
+    const a = Math.abs(ys[i]);
+    if(isFinite(a) && a > 50 && a >= Math.abs(ys[i - 1]) && a >= Math.abs(ys[i + 1])){
+      let l = xs[i - 1], r = xs[i + 1];
+      for(let k = 0; k < 90; k++){ const m1 = l + (r - l) / 3, m2 = r - (r - l) / 3; if(Math.abs(ff(m1)) > Math.abs(ff(m2)) || isNaN(ff(m2))) r = m2; else l = m1; }
+      const c = (l + r) / 2, v = Math.abs(ff(c + 1e-9)) + Math.abs(ff(c - 1e-9));
+      if(!(isFinite(v) && v < 1e6)) poli.push(+c.toFixed(9));
+    }
+    if(isFinite(ys[i - 1]) && isFinite(ys[i + 1]) && ys[i - 1] * ys[i + 1] < 0 && Math.abs(ys[i - 1] - ys[i + 1]) > 100){
+      const g = x => 1 / ff(x), z = radici(g, xs[i - 1], xs[i + 1], 40); z.forEach(c => { if(!poli.some(q => Math.abs(q - c) < 1e-6)) poli.push(+c.toFixed(9)); });
+    }
+  }
+  poli.sort((p, q) => p - q); for(let i = poli.length - 1; i > 0; i--) if(Math.abs(poli[i] - poli[i - 1]) < 1e-6) poli.splice(i, 1);
+  const pz = []; pezzi.forEach(([a, b]) => { let s = a; poli.filter(c => c > a && c < b).sort((p, q) => p - q).forEach(c => { pz.push([s, c]); s = c; }); pz.push([s, b]); });
+  pezzi = pz.filter(([a, b]) => b - a > 1e-9);
+  const dentro = x => pezzi.some(([a, b]) => x > a && x < b) || (!isNaN(ff(x)) && !poli.some(c => Math.abs(c - x) < 1e-9));
+  const chiuso = c => isFinite(c) && !isNaN(ff(Math.round(c * 1e8) / 1e8)) && !poli.some(q => Math.abs(q - c) < 1e-6);
+  const domTesto = pezzi.length === 1 && pezzi[0][0] === -Infinity && pezzi[0][1] === Infinity ? "ℝ (tutti i numeri reali)" :
+    pezzi.length && pezzi.every(([a, b], i) => i === 0 || Math.abs(a - pezzi[i - 1][1]) < 1e-6) && pezzi[0][0] === -Infinity && pezzi[pezzi.length - 1][1] === Infinity
+      ? "ℝ tranne x = " + pezzi.slice(1).map(([a]) => frazioneCorta(a)).join(", x = ")
+      : pezzi.map(([a, b]) => (chiuso(a) ? "[" : "(") + (a === -Infinity ? "−∞" : frazioneCorta(a)) + "; " + (b === Infinity ? "+∞" : frazioneCorta(b)) + (chiuso(b) ? "]" : ")")).join(" ∪ ") || "vuoto";
+  const ce = condizioni(f);
+  const zeri = radici(ff, -L, L, P).filter(z => dentro(z) && Math.abs(ff(z)) < 1e-7);
+  /* zeri che toccano senza attraversare: dove anche f' si annulla */
+  const stazionari = radici(f1, -L, L, P).filter(z => dentro(z) && !isNaN(ff(z)));
+  stazionari.forEach(z => { if(Math.abs(ff(z)) < 1e-9 && !zeri.some(q => Math.abs(q - z) < 1e-7)) zeri.push(z); }); zeri.sort((p, q) => p - q);
+  const y0 = ff(0);
+  /* il segno: fra zeri e bordi */
+  const tagli = [...new Set([...zeri, ...poli, ...pezzi.flatMap(([a, b]) => [a, b]).filter(isFinite)])].sort((p, q) => p - q);
+  const tratti = (punti, fun) => { const pp = [-Infinity, ...punti, Infinity], out = [];
+    for(let i = 0; i < pp.length - 1; i++){ const a = pp[i], b = pp[i + 1], m = !isFinite(a) ? (isFinite(b) ? b - 1 : 0) : !isFinite(b) ? a + 1 : (a + b) / 2;
+      if(!dentro(m)) continue; const v = fun(m); if(isNaN(v)) continue; out.push({a:a, b:b, s:v > 0 ? 1 : v < 0 ? -1 : 0}); } return out; };
+  const segno = tratti(tagli, ff);
+  /* limiti */
+  const fr = x => { try{ return valuta(f, {x:x}); }catch(e){ return NaN; } };
+  const limInf = verso => stimaLimite([1e2, 1e3, 1e4, 1e5, 1e6, 1e7].map(t => fr(verso * t)));
+  const limPunto = (c, lato) => stimaLimite([1e-2, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7].map(h => fr(c + lato * h)));
+  const limiti = [], asintoti = [];
+  const conMeno = pezzi.length && pezzi[0][0] === -Infinity, conPiu = pezzi.length && pezzi[pezzi.length - 1][1] === Infinity;
+  [[conMeno, -1, "x → −∞"], [conPiu, 1, "x → +∞"]].forEach(([si, verso, t]) => { if(!si) return; const l = limInf(verso); if(l === null) return;
+    limiti.push(t + ": " + (isNaN(l) ? "non esiste (oscilla)" : frazioneCorta(l) === "+∞" ? "+∞" : numeroLimite(l)));
+    if(isFinite(l)) asintoti.push("orizzontale y = " + frazioneCorta(l) + (verso < 0 ? " (a −∞)" : " (a +∞)"));
+    else if(!isNaN(l)){ const pend = (a, b) => (fr(verso * b) - fr(verso * a)) / (verso * b - verso * a), m1 = pend(1e5, 1e6), m = pend(1e6, 1e7), q = fr(verso * 1e7) - m * verso * 1e7, q2 = fr(verso * 1e6) - m * verso * 1e6;
+      if(isFinite(m) && Math.abs(m) > 1e-4 && Math.abs(m) < 1e6 && Math.abs(m - m1) < 1e-3 * Math.abs(m) && Math.abs(q - q2) < 1e-3 * Math.max(1, Math.abs(q))) asintoti.push("obliquo y = " + scrivi(semplifica(B("+", B("*", N(pulisci(m)), V("x")), N(pulisci(q))))) + (verso < 0 ? " (a −∞)" : " (a +∞)")); } });
+  const puntiBordo = [...new Set([...poli, ...pezzi.flatMap(([a, b]) => [a, b]).filter(isFinite)])].sort((p, q) => p - q);
+  puntiBordo.forEach(c => { const s = limPunto(c, -1), d = limPunto(c, 1);
+    const t = z => z === null ? null : isNaN(z) ? "non esiste" : numeroLimite(z);
+    if(s !== null) limiti.push("x → " + frazioneCorta(c) + "⁻: " + t(s)); if(d !== null) limiti.push("x → " + frazioneCorta(c) + "⁺: " + t(d));
+    if((s !== null && !isFinite(s) && !isNaN(s)) || (d !== null && !isFinite(d) && !isNaN(d))) asintoti.push("verticale x = " + frazioneCorta(c)); });
+  /* crescenza, massimi e minimi */
+  const crescenza = tratti([...new Set([...stazionari, ...tagli.filter(z => !zeri.includes(z))])].sort((p, q) => p - q), f1);
+  const punti = [];
+  stazionari.forEach(z => { const s1 = f1(z - 1e-5), s2 = f1(z + 1e-5), y = ff(z);
+    const tipo = s1 > 0 && s2 < 0 ? "massimo relativo" : s1 < 0 && s2 > 0 ? "minimo relativo" : "flesso a tangente orizzontale";
+    punti.push({x:z, y:y, tipo:tipo}); });
+  const flessiX = radici(f2, -L, L, P).filter(z => dentro(z) && !isNaN(ff(z)) && f2(z - 1e-5) * f2(z + 1e-5) < 0 && !punti.some(p => Math.abs(p.x - z) < 1e-6));
+  flessiX.forEach(z => punti.push({x:z, y:ff(z), tipo:"flesso"}));
+  punti.sort((p, q) => p.x - q.x);
+  const concavita = tratti([...new Set([...flessiX, ...punti.filter(p => p.tipo.startsWith("flesso")).map(p => p.x), ...tagli.filter(z => !zeri.includes(z))])].sort((p, q) => p - q), f2);
+  vistaGrafico = {f:f, d1:d1, punti:punti.concat(zeri.map(z => ({x:z, y:0, tipo:"zero"}))), x0:-10, x1:10, conD:false, verticali:poli.slice()};
+  const centro = [...zeri, ...punti.map(p => p.x), ...poli].filter(isFinite);
+  if(centro.length){ const mn = Math.min(...centro), mx = Math.max(...centro), lg = Math.max(4, (mx - mn) * 1.6); vistaGrafico.x0 = (mn + mx) / 2 - lg / 2 - 1; vistaGrafico.x1 = (mn + mx) / 2 + lg / 2 + 1; }
+  const testoTratti = (l, piu, meno) => l.filter(z => z.s).map(z => (z.s > 0 ? piu : meno) + " in " + intervallo(z.a, z.b)).join("; ") || "—";
+  const periodica = zeri.length > 20;
+  const riga = (t, v) => '<div class="studioRiga"><b>' + t + '</b><div>' + v + '</div></div>';
+  let h = '<section class="carta"><h3>f(x) = ' + esc(scrivi(f)) + '</h3><div class="graficoBox"><canvas id="grafico" height="300" aria-label="Grafico della funzione"></canvas>' +
+    '<div class="graficoTasti"><button type="button" onclick="zoomGrafico(0.5)" aria-label="Avvicina">+</button><button type="button" onclick="zoomGrafico(2)" aria-label="Allontana">−</button>' +
+    '<label class="piccolo"><input type="checkbox" onchange="vistaGrafico.conD=this.checked;disegnaGrafico()"> f′(x)</label></div></div>' +
+    '<p class="piccolo">Trascina il grafico per spostarlo; i punti segnati sono zeri, massimi, minimi e flessi.</p></section>';
+  h += '<section class="carta studio"><h3>Lo studio</h3>' +
+    riga("Condizioni di esistenza", ce.length ? ce.map(esc).join("<br>") : "nessuna: è definita per ogni x") +
+    riga("Dominio", esc(domTesto)) +
+    riga("Intersezioni con gli assi", (zeri.length ? "asse x: " + zeri.slice(0, 10).map(z => "(" + esc(frazioneCorta(z)) + "; 0)").join(", ") + (periodica ? " e molti altri (funzione periodica?)" : "") : "asse x: nessuna") +
+      "<br>asse y: " + (isNaN(y0) ? "nessuna (x = 0 è fuori dal dominio)" : "(0; " + esc(frazioneCorta(y0)) + ")")) +
+    riga("Segno", esc(testoTratti(segno, "f(x) > 0", "f(x) < 0"))) +
+    riga("Limiti", limiti.length ? limiti.map(esc).join("<br>") : "—") +
+    riga("Asintoti", asintoti.length ? asintoti.map(esc).join("<br>") : "nessuno") +
+    riga("Derivata prima", "f′(x) = " + esc(scrivi(d1))) +
+    riga("Crescenza", esc(testoTratti(crescenza, "crescente", "decrescente"))) +
+    riga("Massimi e minimi", punti.filter(p => !p.tipo.startsWith("flesso")).map(p => esc(p.tipo) + " in (" + esc(frazioneCorta(p.x)) + "; " + esc(frazioneCorta(p.y)) + ")").join("<br>") || "nessuno") +
+    riga("Derivata seconda", "f″(x) = " + esc(scrivi(d2))) +
+    riga("Concavità", esc(testoTratti(concavita, "verso l’alto (∪)", "verso il basso (∩)"))) +
+    riga("Flessi", punti.filter(p => p.tipo.startsWith("flesso")).map(p => "(" + esc(frazioneCorta(p.x)) + "; " + esc(frazioneCorta(p.y)) + ")" + (p.tipo !== "flesso" ? " a tangente orizzontale" : "")).join("<br>") || "nessuno") +
+    '<p class="piccolo">Le derivate sono calcolate con le regole di derivazione; dominio, zeri, limiti e punti sono cercati a numeri fra −60 e 60: controlla sempre con il ragionamento.</p></section>';
+  h += '<section class="carta"><h3>Altri calcoli su f</h3>' +
+    '<div class="due"><label>da a<input id="iA" inputmode="decimal" value="0"></label><label>a b<input id="iB" inputmode="decimal" value="1"></label></div>' +
+    '<button class="tasto chiaro" type="button" onclick="integraleF()">Integrale definito da a a b</button><p id="iRis"></p>' +
+    '<div class="due"><label>x tende a<input id="lC" placeholder="es. 2, +inf, -inf" value="+inf"></label><label>Punto x₀<input id="tX" inputmode="decimal" value="1"></label></div>' +
+    '<div class="tastiFile"><button class="tasto chiaro piccolo" type="button" onclick="limiteF()">Limite</button><button class="tasto chiaro piccolo" type="button" onclick="tangenteF()">f(x₀), f′(x₀) e tangente</button></div><p id="lRis"></p></section>';
+  return h;
+}
+/* sei valori sempre piu' vicini: un numero, +-infinito, NaN = non esiste (oscilla), null = la funzione li' non c'e' */
+function stimaLimite(v){
+  if(v.every(z => isNaN(z))) return null;
+  const u = v[v.length - 1]; if(u === Infinity || u === -Infinity) return u;
+  if(v.some(z => isNaN(z))) return null;
+  const d = v.slice(1).map((z, i) => z - v[i]), dl = d[d.length - 1];
+  if(Math.abs(dl) <= 1e-4 * Math.max(1, Math.abs(u)) && Math.abs(d[d.length - 2]) <= 1e-2 * Math.max(1, Math.abs(u))) return Math.abs(u) < 1e-6 ? 0 : u;
+  if(d.every(z => z > 0) || d.every(z => z < 0)){
+    const r = dl / d[d.length - 2];
+    if(r >= 0.9) return dl > 0 ? Infinity : -Infinity;          /* cresce sempre (anche piano, come ln x) */
+    const L = u + dl * r / (1 - r), t = Math.round(L);         /* si avvicina a un numero: dove arriva */
+    return Math.abs(L - t) < 1e-3 ? t : L;
+  }
+  return NaN;
+}
+function pulisci(v){ if(Math.abs(v) < 1e-4) return 0; const r = Math.round(v); if(Math.abs(v - r) < 1e-4) return r; return +v.toFixed(4); }
+function numeroLimite(l){ return l === Infinity ? "+∞" : l === -Infinity ? "−∞" : frazioneCorta(l); }
+function numeroDaCampo(id){ const t = (document.getElementById(id) || {}).value || ""; return valuta(analizza(t.replace(/inf(inito)?/i, "1e300"), []), {}); }
+function integraleF(){
+  const out = document.getElementById("iRis"), f = vistaGrafico && vistaGrafico.f; if(!f || !out) return;
+  try{ const a = numeroDaCampo("iA"), b = numeroDaCampo("iB"), g = x => valuta(f, {x:x});
+    const simpson = (a, b, fa, fm, fb) => (b - a) / 6 * (fa + 4 * fm + fb);
+    const adatt = (a, b, fa, fm, fb, tot, eps, prof) => { const m = (a + b) / 2, lm = (a + m) / 2, rm = (m + b) / 2, flm = g(lm), frm = g(rm);
+      const s1 = simpson(a, m, fa, flm, fm), s2 = simpson(m, b, fm, frm, fb);
+      if(prof > 40 || Math.abs(s1 + s2 - tot) <= 15 * eps) return s1 + s2 + (s1 + s2 - tot) / 15;
+      return adatt(a, m, fa, flm, fm, s1, eps / 2, prof + 1) + adatt(m, b, fm, frm, fb, s2, eps / 2, prof + 1); };
+    const e = 1e-12 * (b - a), fa = g(a + e), fb = g(b - e), fm = g((a + b) / 2), v = adatt(a + e, b - e, fa, fm, fb, simpson(a + e, b - e, fa, fm, fb), 1e-10, 0);
+    out.innerHTML = isFinite(v) ? '∫ da ' + esc(numero(a)) + ' a ' + esc(numero(b)) + ' di f(x) dx = <b>' + esc(frazione(v)) + '</b><br><span class="piccolo">Calcolato a numeri (metodo di Simpson). È l’area con il segno: sotto l’asse x conta negativa.</span>'
+      : 'L’integrale non converge (la funzione non è definita o va all’infinito nell’intervallo).';
+  }catch(e){ out.textContent = e.message; }
+}
+function limiteF(){
+  const out = document.getElementById("lRis"), f = vistaGrafico && vistaGrafico.f; if(!f || !out) return;
+  try{ const t = (document.getElementById("lC").value || "").trim().toLowerCase(), g = x => { try{ return valuta(f, {x:x}); }catch(e){ return NaN; } };
+    const stima = v => { const l = stimaLimite(v); return l === null ? "la funzione lì non è definita" : isNaN(l) ? "non esiste (oscilla)" : numeroLimite(l); };
+    if(/inf|∞/.test(t)){ const s = /-|−/.test(t) ? -1 : 1; out.innerHTML = 'lim per x → ' + (s < 0 ? '−∞' : '+∞') + ' di f(x) = <b>' + esc(stima([1e2, 1e3, 1e4, 1e5, 1e6, 1e7].map(z => g(s * z)))) + '</b>'; return; }
+    const c = numeroDaCampo("lC"), hh = [1e-2, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7], sx = stima(hh.map(h => g(c - h))), dx = stima(hh.map(h => g(c + h)));
+    out.innerHTML = 'da sinistra (x → ' + esc(numero(c)) + '⁻): <b>' + esc(sx) + '</b><br>da destra (x → ' + esc(numero(c)) + '⁺): <b>' + esc(dx) + '</b><br>' +
+      (sx === dx ? 'Il limite esiste: <b>' + esc(sx) + '</b>' : 'Destro e sinistro sono diversi: il limite non esiste.') + '<br><span class="piccolo">Calcolato avvicinandosi a numeri.</span>';
+  }catch(e){ out.textContent = e.message; }
+}
+function tangenteF(){
+  const out = document.getElementById("lRis"), v = vistaGrafico; if(!v || !out) return;
+  try{ const x0 = numeroDaCampo("tX"), y0 = valuta(v.f, {x:x0}), m = valuta(v.d1, {x:x0});
+    if(!isFinite(y0)) return out.textContent = "In x₀ = " + numero(x0) + " la funzione non è definita.";
+    const q = y0 - m * x0;
+    out.innerHTML = 'f(' + esc(numero(x0)) + ') = <b>' + esc(frazioneCorta(y0)) + '</b> · f′(' + esc(numero(x0)) + ') = <b>' + esc(isFinite(m) ? frazioneCorta(m) : "non esiste") + '</b>' +
+      (isFinite(m) ? '<br>Retta tangente: <b>y = ' + esc(scrivi(semplifica(B("+", B("*", N(+m.toFixed(8)), V("x")), N(+q.toFixed(8)))))) + '</b> <span class="piccolo">(y − f(x₀) = f′(x₀)·(x − x₀))</span>' : '');
+  }catch(e){ out.textContent = e.message; }
+}
+/* il grafico */
+function disegnaGrafico(){
+  const cv = document.getElementById("grafico"), v = vistaGrafico; if(!cv || !v) return;
+  const lg = cv.parentNode.clientWidth || 340, dpr = window.devicePixelRatio || 1, H = 300;
+  cv.width = lg * dpr; cv.height = H * dpr; cv.style.width = lg + "px"; cv.style.height = H + "px";
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, lg, H);
+  const fx = x => { try{ const y = valuta(v.f, {x:x}); return isFinite(y) ? y : NaN; }catch(e){ return NaN; } };
+  if(v.y0 === undefined){
+    const ys = []; for(let i = 0; i <= 400; i++){ const y = fx(v.x0 + (v.x1 - v.x0) * i / 400); if(isFinite(y)) ys.push(y); }
+    ys.sort((a, b) => a - b); const lo = ys[Math.floor(ys.length * .05)] ?? -5, hi = ys[Math.floor(ys.length * .95)] ?? 5, m = Math.max(1, (hi - lo) * .2);
+    v.y0 = Math.min(lo - m, -1); v.y1 = Math.max(hi + m, 1);
+  }
+  const X = x => (x - v.x0) / (v.x1 - v.x0) * lg, Y = y => H - (y - v.y0) / (v.y1 - v.y0) * H;
+  const passo = d => { const r = Math.pow(10, Math.floor(Math.log10(d / 5))); return [1, 2, 5, 10].map(k => k * r).find(k => d / k <= 10); };
+  const px = passo(v.x1 - v.x0), py = passo(v.y1 - v.y0);
+  g.font = "11px system-ui"; g.lineWidth = 1;
+  for(let x = Math.ceil(v.x0 / px) * px; x <= v.x1; x += px){ g.strokeStyle = "#E1E6E0"; g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), H); g.stroke(); if(Math.abs(x) > px / 2){ g.fillStyle = "#5E6B64"; g.fillText(numero(+x.toPrecision(6)), X(x) + 2, Math.min(H - 3, Math.max(12, Y(0) + 12))); } }
+  for(let y = Math.ceil(v.y0 / py) * py; y <= v.y1; y += py){ g.strokeStyle = "#E1E6E0"; g.beginPath(); g.moveTo(0, Y(y)); g.lineTo(lg, Y(y)); g.stroke(); if(Math.abs(y) > py / 2){ g.fillStyle = "#5E6B64"; g.fillText(numero(+y.toPrecision(6)), Math.min(lg - 30, Math.max(2, X(0) + 3)), Y(y) - 2); } }
+  g.strokeStyle = "#1E2A24"; g.lineWidth = 1.3; g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(lg, Y(0)); g.moveTo(X(0), 0); g.lineTo(X(0), H); g.stroke();
+  const traccia = (fun, colore, tratteggio) => { g.strokeStyle = colore; g.lineWidth = 2.2; g.setLineDash(tratteggio ? [6, 5] : []); g.beginPath(); let su = false, yp = null;
+    for(let i = 0; i <= lg * 2; i++){ const x = v.x0 + (v.x1 - v.x0) * i / (lg * 2), y = fun(x);
+      if(!isFinite(y) || (yp !== null && Math.abs(Y(y) - Y(yp)) > H * 1.5)){ su = false; yp = isFinite(y) ? y : null; continue; }
+      const yy = Math.max(-H, Math.min(2 * H, Y(y))); if(su) g.lineTo(X(x), yy); else g.moveTo(X(x), yy); su = true; yp = y; }
+    g.stroke(); g.setLineDash([]); };
+  g.strokeStyle = "#B3261E"; g.lineWidth = 1; g.setLineDash([4, 4]);
+  (v.verticali || []).forEach(c => { if(c > v.x0 && c < v.x1){ g.beginPath(); g.moveTo(X(c), 0); g.lineTo(X(c), H); g.stroke(); } });
+  g.setLineDash([]);
+  if(v.conD) traccia(x => { try{ return valuta(v.d1, {x:x}); }catch(e){ return NaN; } }, "#C77700", true);
+  traccia(fx, "#2E7D5B");
+  (v.punti || []).forEach(p => { if(p.x < v.x0 || p.x > v.x1 || !isFinite(p.y)) return; g.fillStyle = p.tipo === "zero" ? "#1E2A24" : p.tipo.startsWith("flesso") ? "#7B4FA0" : "#B3261E";
+    g.beginPath(); g.arc(X(p.x), Y(p.y), 4.5, 0, 7); g.fill(); });
+  if(!cv.dataset.mosso){ cv.dataset.mosso = "1"; let da = null;
+    cv.onpointerdown = e => { da = {x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = e => { if(!da) return; const w = vistaGrafico; const dx = (e.clientX - da.x) / lg * (w.x1 - w.x0), dy = (e.clientY - da.y) / H * (w.y1 - w.y0);
+      w.x0 -= dx; w.x1 -= dx; w.y0 += dy; w.y1 += dy; da = {x:e.clientX, y:e.clientY}; disegnaGrafico(); };
+    cv.onpointerup = cv.onpointercancel = () => { da = null; };
+    cv.onwheel = e => { e.preventDefault(); zoomGrafico(e.deltaY > 0 ? 1.25 : 0.8); };
+  }
+}
+function zoomGrafico(k){ const v = vistaGrafico; if(!v) return; const cx = (v.x0 + v.x1) / 2, cy = (v.y0 + v.y1) / 2;
+  v.x0 = cx - (cx - v.x0) * k; v.x1 = cx + (v.x1 - cx) * k; v.y0 = cy - (cy - v.y0) * k; v.y1 = cy + (v.y1 - cy) * k; disegnaGrafico(); }
+
+/* ---------- FISICA ---------- */
+/* le unita': fattore verso il SI (la temperatura ha anche lo spostamento) */
+const UNITA = {
+  lun:[["m", 1], ["cm", .01], ["mm", .001], ["km", 1000], ["μm", 1e-6], ["nm", 1e-9]],
+  tem:[["s", 1], ["min", 60], ["h", 3600], ["ms", .001]],
+  vel:[["m/s", 1], ["km/h", 1 / 3.6], ["cm/s", .01]],
+  acc:[["m/s²", 1]],
+  mas:[["kg", 1], ["g", .001], ["t", 1000], ["mg", 1e-6]],
+  for:[["N", 1], ["kN", 1000]],
+  ene:[["J", 1], ["kJ", 1000], ["cal", 4.186], ["kcal", 4186], ["kWh", 3.6e6], ["eV", 1.602e-19]],
+  pot:[["W", 1], ["kW", 1000], ["CV", 735.5]],
+  pre:[["Pa", 1], ["kPa", 1000], ["bar", 1e5], ["atm", 101325], ["mmHg", 133.32]],
+  tmp:[["K", 1, 0], ["°C", 1, 273.15]],
+  dt:[["K (o °C)", 1]],
+  ang:[["rad", 1], ["°", Math.PI / 180]], angA:[["rad", 1], ["°", Math.PI / 180]],
+  are:[["m²", 1], ["cm²", 1e-4], ["mm²", 1e-6]],
+  vol:[["m³", 1], ["L", .001], ["cm³", 1e-6], ["mL", 1e-6]],
+  den:[["kg/m³", 1], ["g/cm³", 1000]],
+  car:[["C", 1], ["μC", 1e-6], ["nC", 1e-9], ["mC", .001]],
+  cor:[["A", 1], ["mA", .001]],
+  ten:[["V", 1], ["kV", 1000], ["mV", .001]],
+  res:[["Ω", 1], ["kΩ", 1000], ["MΩ", 1e6]],
+  frq:[["Hz", 1], ["kHz", 1000], ["MHz", 1e6]],
+  per:[["s", 1], ["ms", .001]],
+  omg:[["rad/s", 1], ["giri/min", Math.PI / 30]],
+  cap:[["F", 1], ["μF", 1e-6], ["nF", 1e-9], ["pF", 1e-12]],
+  cmp:[["T", 1], ["mT", .001], ["μT", 1e-6]],
+  campoE:[["N/C", 1], ["V/m", 1]],
+  mol:[["mol", 1]], csp:[["J/(kg·K)", 1]], cla:[["J/kg", 1], ["kJ/kg", 1000]], kel:[["N/m", 1]], qdm:[["kg·m/s", 1]], imp:[["N·s", 1]],
+  rhoE:[["Ω·m", 1]], por:[["m³/s", 1], ["L/s", .001]], num:[["", 1]], dil:[["1/K", 1]], diot:[["m", 1], ["cm", .01]]
+};
+const COSTANTI = {g:[9.81, "acc", "accelerazione di gravità"], G:[6.674e-11, "num", "costante di gravitazione (N·m²/kg²)"], k:[8.988e9, "num", "costante di Coulomb (N·m²/C²)"],
+  c:[2.998e8, "vel", "velocità della luce"], h:[6.626e-34, "num", "costante di Planck (J·s)"], R:[8.314, "num", "costante dei gas (J/(mol·K))"], mu0:[1.2566e-6, "num", "permeabilità magnetica del vuoto (T·m/A)"], p0:[101325, "pre", "pressione atmosferica"]};
+/* [titolo, equazione, {variabile:[nome, unita']}] - le costanti dell'elenco sopra si possono cambiare */
+const FORMULE = {
+  "Cinematica":[
+    ["Moto rettilineo uniforme", "s = s0 + v*t", {s:["posizione finale", "lun"], s0:["posizione iniziale", "lun"], v:["velocità", "vel"], t:["tempo", "tem"]}],
+    ["Velocità media", "v = d/t", {v:["velocità media", "vel"], d:["distanza percorsa", "lun"], t:["tempo impiegato", "tem"]}],
+    ["Moto uniformemente accelerato: posizione", "s = s0 + v0*t + 1/2*a*t^2", {s:["posizione finale", "lun"], s0:["posizione iniziale", "lun"], v0:["velocità iniziale", "vel"], a:["accelerazione", "acc"], t:["tempo", "tem"]}],
+    ["Moto uniformemente accelerato: velocità", "v = v0 + a*t", {v:["velocità finale", "vel"], v0:["velocità iniziale", "vel"], a:["accelerazione", "acc"], t:["tempo", "tem"]}],
+    ["Velocità senza il tempo", "v^2 = v0^2 + 2*a*d", {v:["velocità finale", "vel"], v0:["velocità iniziale", "vel"], a:["accelerazione", "acc"], d:["spazio percorso", "lun"]}],
+    ["Accelerazione media", "a = Dv/Dt", {a:["accelerazione", "acc"], Dv:["variazione di velocità", "vel"], Dt:["intervallo di tempo", "tem"]}],
+    ["Caduta libera: altezza", "h1 = 1/2*g*t^2", {h1:["altezza di caduta", "lun"], g:["gravità", "acc"], t:["tempo di caduta", "tem"]}],
+    ["Caduta libera: velocità d’arrivo", "v = sqrt(2*g*h1)", {v:["velocità d’arrivo", "vel"], g:["gravità", "acc"], h1:["altezza", "lun"]}],
+    ["Moto parabolico: gittata", "R1 = v0^2*sin(2*th)/g", {R1:["gittata", "lun"], v0:["velocità iniziale", "vel"], th:["angolo di lancio", "angA"], g:["gravità", "acc"]}],
+    ["Moto parabolico: altezza massima", "H = v0^2*sin(th)^2/(2*g)", {H:["altezza massima", "lun"], v0:["velocità iniziale", "vel"], th:["angolo di lancio", "angA"], g:["gravità", "acc"]}],
+    ["Moto parabolico: tempo di volo", "T = 2*v0*sin(th)/g", {T:["tempo di volo", "tem"], v0:["velocità iniziale", "vel"], th:["angolo di lancio", "angA"], g:["gravità", "acc"]}],
+    ["Moto circolare: velocità", "v = 2*pi*r/T", {v:["velocità", "vel"], r:["raggio", "lun"], T:["periodo", "per"]}],
+    ["Moto circolare: accelerazione centripeta", "ac = v^2/r", {ac:["accelerazione centripeta", "acc"], v:["velocità", "vel"], r:["raggio", "lun"]}],
+    ["Velocità angolare", "w = 2*pi/T", {w:["velocità angolare", "omg"], T:["periodo", "per"]}],
+    ["Frequenza e periodo", "f = 1/T", {f:["frequenza", "frq"], T:["periodo", "per"]}]
+  ],
+  "Dinamica":[
+    ["Secondo principio", "F = m*a", {F:["forza", "for"], m:["massa", "mas"], a:["accelerazione", "acc"]}],
+    ["Forza peso", "P = m*g", {P:["peso", "for"], m:["massa", "mas"], g:["gravità", "acc"]}],
+    ["Attrito", "Fa = mu*Fn", {Fa:["forza d’attrito", "for"], mu:["coefficiente d’attrito", "num"], Fn:["forza normale", "for"]}],
+    ["Legge di Hooke (molla)", "F = k1*x", {F:["forza elastica", "for"], k1:["costante elastica", "kel"], x:["allungamento", "lun"]}],
+    ["Piano inclinato con attrito", "a = g*(sin(th) - mu*cos(th))", {a:["accelerazione", "acc"], g:["gravità", "acc"], th:["inclinazione", "angA"], mu:["coefficiente d’attrito", "num"]}],
+    ["Forza centripeta", "F = m*v^2/r", {F:["forza centripeta", "for"], m:["massa", "mas"], v:["velocità", "vel"], r:["raggio", "lun"]}],
+    ["Gravitazione universale", "F = G*m1*m2/d^2", {F:["forza", "for"], G:["costante G", "num"], m1:["massa 1", "mas"], m2:["massa 2", "mas"], d:["distanza", "lun"]}],
+    ["Gravità su un pianeta", "g = G*M/r^2", {g:["accelerazione di gravità", "acc"], G:["costante G", "num"], M:["massa del pianeta", "mas"], r:["raggio", "lun"]}],
+    ["Pendolo semplice", "T = 2*pi*sqrt(l/g)", {T:["periodo", "per"], l:["lunghezza del filo", "lun"], g:["gravità", "acc"]}],
+    ["Massa e molla", "T = 2*pi*sqrt(m/k1)", {T:["periodo", "per"], m:["massa", "mas"], k1:["costante elastica", "kel"]}],
+    ["Quantità di moto", "p = m*v", {p:["quantità di moto", "qdm"], m:["massa", "mas"], v:["velocità", "vel"]}],
+    ["Impulso", "I = F*Dt", {I:["impulso", "imp"], F:["forza", "for"], Dt:["durata", "tem"]}],
+    ["Urto anelastico", "vf = (m1*v1 + m2*v2)/(m1 + m2)", {vf:["velocità dopo l’urto", "vel"], m1:["massa 1", "mas"], v1:["velocità 1", "vel"], m2:["massa 2", "mas"], v2:["velocità 2", "vel"]}]
+  ],
+  "Energia":[
+    ["Lavoro", "L = F*d*cos(th)", {L:["lavoro", "ene"], F:["forza", "for"], d:["spostamento", "lun"], th:["angolo fra forza e spostamento", "ang"]}],
+    ["Energia cinetica", "Ec = 1/2*m*v^2", {Ec:["energia cinetica", "ene"], m:["massa", "mas"], v:["velocità", "vel"]}],
+    ["Energia potenziale gravitazionale", "Ep = m*g*h1", {Ep:["energia potenziale", "ene"], m:["massa", "mas"], g:["gravità", "acc"], h1:["altezza", "lun"]}],
+    ["Energia potenziale elastica", "Ee = 1/2*k1*x^2", {Ee:["energia elastica", "ene"], k1:["costante elastica", "kel"], x:["allungamento", "lun"]}],
+    ["Conservazione: altezza e velocità", "1/2*m*v^2 = m*g*h1", {m:["massa", "mas"], v:["velocità", "vel"], g:["gravità", "acc"], h1:["altezza", "lun"]}],
+    ["Potenza", "P = L/t", {P:["potenza", "pot"], L:["lavoro (o energia)", "ene"], t:["tempo", "tem"]}],
+    ["Potenza e velocità", "P = F*v", {P:["potenza", "pot"], F:["forza", "for"], v:["velocità", "vel"]}],
+    ["Rendimento", "eta = Pu/Pa", {eta:["rendimento (0-1)", "num"], Pu:["potenza utile", "pot"], Pa:["potenza assorbita", "pot"]}]
+  ],
+  "Fluidi":[
+    ["Densità", "rho = m/V", {rho:["densità", "den"], m:["massa", "mas"], V:["volume", "vol"]}],
+    ["Pressione", "p = F/A", {p:["pressione", "pre"], F:["forza", "for"], A:["superficie", "are"]}],
+    ["Legge di Stevino", "p = p0 + rho*g*h1", {p:["pressione alla profondità", "pre"], p0:["pressione in superficie", "pre"], rho:["densità del liquido", "den"], g:["gravità", "acc"], h1:["profondità", "lun"]}],
+    ["Spinta di Archimede", "Fa = rho*g*V", {Fa:["spinta", "for"], rho:["densità del fluido", "den"], g:["gravità", "acc"], V:["volume immerso", "vol"]}],
+    ["Portata", "Q = A*v", {Q:["portata", "por"], A:["sezione", "are"], v:["velocità", "vel"]}],
+    ["Continuità", "A1*v1 = A2*v2", {A1:["sezione 1", "are"], v1:["velocità 1", "vel"], A2:["sezione 2", "are"], v2:["velocità 2", "vel"]}]
+  ],
+  "Calore e gas":[
+    ["Calore e temperatura", "Q = m*c1*DT", {Q:["calore", "ene"], m:["massa", "mas"], c1:["calore specifico", "csp"], DT:["variazione di temperatura", "dt"]}],
+    ["Calore latente", "Q = m*Lc", {Q:["calore", "ene"], m:["massa", "mas"], Lc:["calore latente", "cla"]}],
+    ["Dilatazione lineare", "DL = alpha*L0*DT", {DL:["allungamento", "lun"], alpha:["coefficiente di dilatazione", "dil"], L0:["lunghezza iniziale", "lun"], DT:["variazione di temperatura", "dt"]}],
+    ["Gas perfetti", "p*V = n*R*T", {p:["pressione", "pre"], V:["volume", "vol"], n:["moli", "mol"], R:["costante R", "num"], T:["temperatura", "tmp"]}],
+    ["Equilibrio termico (temperatura finale)", "Te = (m1*c1*T1 + m2*c2*T2)/(m1*c1 + m2*c2)", {Te:["temperatura di equilibrio", "tmp"], m1:["massa 1", "mas"], c1:["calore specifico 1", "csp"], T1:["temperatura 1", "tmp"], m2:["massa 2", "mas"], c2:["calore specifico 2", "csp"], T2:["temperatura 2", "tmp"]}]
+  ],
+  "Elettricità":[
+    ["Legge di Coulomb", "F = k*q1*q2/r^2", {F:["forza", "for"], k:["costante k", "num"], q1:["carica 1", "car"], q2:["carica 2", "car"], r:["distanza", "lun"]}],
+    ["Campo di una carica", "E = k*q/r^2", {E:["campo elettrico", "campoE"], k:["costante k", "num"], q:["carica", "car"], r:["distanza", "lun"]}],
+    ["Legge di Ohm", "V1 = R1*I", {V1:["tensione", "ten"], R1:["resistenza", "res"], I:["corrente", "cor"]}],
+    ["Potenza elettrica", "P = V1*I", {P:["potenza", "pot"], V1:["tensione", "ten"], I:["corrente", "cor"]}],
+    ["Effetto Joule", "P = R1*I^2", {P:["potenza", "pot"], R1:["resistenza", "res"], I:["corrente", "cor"]}],
+    ["Carica e corrente", "q = I*t", {q:["carica", "car"], I:["corrente", "cor"], t:["tempo", "tem"]}],
+    ["Seconda legge di Ohm", "R1 = rhoE*l/A", {R1:["resistenza", "res"], rhoE:["resistività", "rhoE"], l:["lunghezza", "lun"], A:["sezione", "are"]}],
+    ["Resistenze in serie", "Rs = Ra + Rb + Rc", {Rs:["resistenza totale", "res"], Ra:["R₁", "res"], Rb:["R₂", "res"], Rc:["R₃ (0 se non c’è)", "res"]}],
+    ["Resistenze in parallelo", "1/Rp = 1/Ra + 1/Rb", {Rp:["resistenza totale", "res"], Ra:["R₁", "res"], Rb:["R₂", "res"]}],
+    ["Condensatore", "q = C*V1", {q:["carica", "car"], C:["capacità", "cap"], V1:["tensione", "ten"]}],
+    ["Energia del condensatore", "U1 = 1/2*C*V1^2", {U1:["energia", "ene"], C:["capacità", "cap"], V1:["tensione", "ten"]}],
+    ["Forza di Lorentz", "F = q*v*B1", {F:["forza", "for"], q:["carica", "car"], v:["velocità", "vel"], B1:["campo magnetico", "cmp"]}],
+    ["Campo di un filo", "B1 = mu0*I/(2*pi*r)", {B1:["campo magnetico", "cmp"], mu0:["costante μ₀", "num"], I:["corrente", "cor"], r:["distanza", "lun"]}]
+  ],
+  "Onde e ottica":[
+    ["Onde: velocità", "v = lam*f", {v:["velocità", "vel"], lam:["lunghezza d’onda", "lun"], f:["frequenza", "frq"]}],
+    ["Lenti e specchi", "1/fo = 1/p1 + 1/q1", {fo:["distanza focale", "diot"], p1:["distanza dell’oggetto", "diot"], q1:["distanza dell’immagine", "diot"]}],
+    ["Ingrandimento", "Gi = q1/p1", {Gi:["ingrandimento", "num"], q1:["distanza dell’immagine", "diot"], p1:["distanza dell’oggetto", "diot"]}],
+    ["Rifrazione (Snell)", "n1*sin(th1) = n2*sin(th2)", {n1:["indice del mezzo 1", "num"], th1:["angolo d’incidenza", "angA"], n2:["indice del mezzo 2", "num"], th2:["angolo di rifrazione", "angA"]}],
+    ["Indice di rifrazione", "n1 = c/v", {n1:["indice di rifrazione", "num"], c:["velocità della luce", "vel"], v:["velocità nel mezzo", "vel"]}],
+    ["Energia del fotone", "E1 = h*f", {E1:["energia", "ene"], h:["costante di Planck", "num"], f:["frequenza", "frq"]}]
+  ]
+};
+function fisicaHtml(){
+  const arg = FORMULE[CALC.argFis] ? CALC.argFis : "Cinematica", l = FORMULE[arg], fo = l[Math.min(CALC.formula || 0, l.length - 1)];
+  const [titolo, eq, vars] = fo, [sx, dx] = eq.split("=");
+  let h = '<div class="tastiRiga argFis">' + Object.keys(FORMULE).map(k => '<button type="button" class="' + (k === arg ? 'su' : '') + '" onclick="CALC.argFis=' + esc(JSON.stringify(k)) + ';CALC.formula=0;salvaCalc();render()">' + esc(k) + '</button>').join("") + '</div>';
+  h += '<section class="carta"><label class="etichetta" for="fisF">Formula</label><select id="fisF" onchange="CALC.formula=+this.value;salvaCalc();render()">' +
+    l.map((z, i) => '<option value="' + i + '"' + (z === fo ? ' selected' : '') + '>' + esc(z[0]) + '</option>').join("") + '</select>' +
+    '<p class="formula grande">' + esc(scrivi(analizza(sx, Object.keys(vars))) + " = " + scrivi(analizza(dx, Object.keys(vars)))) + '</p>' +
+    '<p class="piccolo">Scrivi i dati che hai e lascia vuota l’incognita (una sola).</p>' +
+    Object.keys(vars).map(k => { const [nome, u] = vars[k], uu = UNITA[u] || [["", 1]], cost = COSTANTI[k];
+      return '<div class="datoFis"><label for="fv_' + k + '"><b>' + esc(bello(k)) + '</b> ' + esc(nome) + '</label><div class="datoRiga"><input id="fv_' + k + '" inputmode="text" autocomplete="off" placeholder="' + (cost ? "" : "?") + '" value="' + (cost ? esc(numero(cost[0], 6).replace(/ × 10(.+)$/, (m, e) => "E" + e.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => "0123456789-"["⁰¹²³⁴⁵⁶⁷⁸⁹⁻".indexOf(c)]))) : "") + '">' +
+        (uu.length > 1 ? '<select id="fu_' + k + '" aria-label="Unità di ' + esc(bello(k)) + '">' + uu.map((z, i) => '<option value="' + i + '"' + (z[0] === "°" ? ' selected' : '') + '>' + esc(z[0]) + '</option>').join("") + '</select>' : '<span class="unita">' + esc(uu[0][0]) + '</span>') + '</div></div>'; }).join("") +
+    '<div class="tasti"><button class="tasto chiaro" type="button" onclick="render()">Svuota</button><button class="tasto" type="button" onclick="calcolaFis()">Calcola</button></div><p class="errore" id="fisErr"></p><div id="fisRis"></div></section>';
+  h += '<section class="carta"><details><summary><b>Costanti</b></summary>' + Object.keys(COSTANTI).map(k => '<p>' + esc(bello(k)) + ' = ' + esc(numero(COSTANTI[k][0], 6)) + ' ' + esc((UNITA[COSTANTI[k][1]] || [[""]])[0][0]) + ' · ' + esc(COSTANTI[k][2]) + '</p>').join("") +
+    '</details><p class="piccolo">Nei campi si può scrivere anche un calcolo: «3,5E-6», «72/3,6», «2·9,81».</p></section>';
+  return h;
+}
+function calcolaFis(){
+  const arg = FORMULE[CALC.argFis] ? CALC.argFis : "Cinematica", fo = FORMULE[arg][Math.min(CALC.formula || 0, FORMULE[arg].length - 1)], [titolo, eq, vars] = fo;
+  const err = document.getElementById("fisErr"), out = document.getElementById("fisRis"); err.textContent = ""; out.innerHTML = "";
+  const nomi = Object.keys(vars), amb = {}, vuoti = [], dati = [];
+  try{
+    for(const k of nomi){
+      const t = document.getElementById("fv_" + k).value.trim(), sel = document.getElementById("fu_" + k), u = (UNITA[vars[k][1]] || [["", 1]])[sel ? +sel.value : 0];
+      if(!t){ vuoti.push(k); continue; }
+      let v; try{ v = valuta(analizza(t, []), {}, false); }catch(e){ throw new Error(bello(k) + ": " + e.message); }
+      if(!isFinite(v)) throw new Error(bello(k) + ": il numero non va bene");
+      amb[k] = v * u[1] + (u[2] || 0);
+      dati.push(bello(k) + " = " + numero(v) + " " + u[0] + (u[1] !== 1 || u[2] ? "  →  " + numero(amb[k]) + " " + UNITA[vars[k][1]][0][0] : ""));
+    }
+    if(vuoti.length !== 1) throw new Error(vuoti.length ? "Lascia vuota una sola incognita (ora ne mancano " + vuoti.length + ": " + vuoti.map(bello).join(", ") + ")." : "Svuota il campo dell’incognita da calcolare.");
+    const x = vuoti[0], [s1, s2] = eq.split("="), sx = analizza(s1, nomi), dx = analizza(s2, nomi);
+    const g = v => { const a = Object.assign({}, amb, {[x]:v}); return valuta(sx, a) - valuta(dx, a); };
+    const iso = isola(sx, dx, x);
+    let r = radici(g).filter(z => Math.abs(g(z)) <= 1e-9 * Math.max(1, Math.abs(valuta(sx, Object.assign({}, amb, {[x]:z}))), Math.abs(valuta(dx, Object.assign({}, amb, {[x]:z})))));
+    if(!r.length && iso){ const z = valuta(iso.formula, amb); if(isFinite(z)) r = [z]; }
+    const angolo = vars[x][1] === "ang" || vars[x][1] === "angA";
+    if(angolo){ r = r.filter(z => z >= -1e-12 && z <= (vars[x][1] === "angA" ? Math.PI / 2 : Math.PI) + 1e-12); }
+    const pos = r.filter(z => z >= 0), vere = pos.length ? pos : r;
+    const uSI = (UNITA[vars[x][1]] || [["", 1]])[0], sel = document.getElementById("fu_" + x), uS = (UNITA[vars[x][1]] || [["", 1]])[sel ? +sel.value : 0];
+    const inUnita = z => (z - (uS[2] || 0)) / uS[1];
+    let h = '<div class="passi"><p><b>1. La formula</b><br><span class="formula">' + esc(scrivi(sx) + " = " + scrivi(dx)) + '</span></p>' +
+      (iso ? '<p><b>2. La formula inversa</b><br><span class="formula">' + esc(bello(x)) + ' = ' + (iso.piuMeno ? "± " : "") + esc(scrivi(iso.formula)) + '</span></p>' : '<p><b>2.</b> L’incognita compare più volte: si risolve l’equazione a numeri.</p>') +
+      '<p><b>3. I dati in unità del Sistema Internazionale</b><br>' + dati.map(esc).join("<br>") + '</p>';
+    if(!vere.length) h += '<p><b>Nessuna soluzione</b> con questi dati: controlla numeri e unità.</p>';
+    else h += '<p><b>4. Il risultato</b><br>' + vere.slice(0, 3).map(z => angolo
+      ? '<span class="risultato">' + esc(bello(x)) + ' = ' + esc(numero(z * 180 / Math.PI, 4)) + '°</span> <span class="piccolo">= ' + esc(numero(z, 4)) + ' rad</span>'
+      : '<span class="risultato">' + esc(bello(x)) + ' = ' + esc(numero(z, 4)) + ' ' + esc(uSI[0]) + '</span>' +
+      (uS !== uSI ? ' <span class="piccolo">= ' + esc(numero(inUnita(z), 4)) + ' ' + esc(uS[0]) + '</span>' : '')).join("<br>") +
+      (r.length > vere.length ? '<br><span class="piccolo">C’è anche ' + r.filter(z => !vere.includes(z)).map(z => numero(z, 4)).join(", ") + ', negativa: di solito non ha senso fisico.</span>' : '') + '</p>';
+    out.innerHTML = h + '</div>';
+  }catch(e){ err.textContent = e.message; }
+}
+
+/* ==========================================================================
    STUDIO · l'app per il telefono (31/12/2026)
    Lo stesso Studio di MAGIMA (patch-10e188), fatto per il telefono e senza bisogno di MAGIMA:
    - i dati stanno SOLO sul telefono (localStorage), anche senza internet;
@@ -1036,7 +1992,7 @@ async function testoDelWord(f){
    Il catalogo degli argomenti (catalogo.js) e' lo stesso di MAGIMA.
    ========================================================================== */
 const CHIAVE = "magima-studio-v1";
-const VERSIONE_APP = "1.3 · 31/12/2026";
+const VERSIONE_APP = "1.4 · 31/12/2026";
 const GRADI = [{k:"primaria", et:"Scuola primaria (elementare)", classi:5}, {k:"media", et:"Scuola media", classi:3},
   {k:"superiore", et:"Scuola superiore", classi:5}, {k:"universita", et:"Università", classi:6}];
 const UNI = s => !!s && s.grado === "universita";
@@ -1109,6 +2065,7 @@ const ICONE = {
   oggi:'<path d="M4 6.5h16v13H4z"/><path d="M4 10h16M8 4v4M16 4v4"/><path d="M9 14.5l2 2 4-4"/>',
   piano:'<path d="M5 5h14M5 10h14M5 15h9M5 20h6"/>',
   lezioni:'<path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14.5a1.5 1.5 0 0 1-1.5 1.5H6z"/><path d="M6 3.5v17M9.5 8h6M9.5 11.5h6M9.5 15h4"/>',
+  calcola:'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8v3H8zM8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>',
   ripassa:'<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.5l3 2"/>',
   trova:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
   io:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
@@ -1122,13 +2079,17 @@ function render(){
   const s = studioDi(p);
   let h = '<header class="testa"><div class="testaRiga"><span class="marchio">' + ico("libro") + '</span><div class="chi">' +
     '<button class="nome" type="button" onclick="scegliPersona()" aria-label="Cambia persona">' + esc(p.nome) + (D.persone.length > 1 ? ' <span class="giu">▾</span>' : '') + '</button>' +
-    '<div class="classe">' + esc(s.grado ? testoClasse(s) + " · " + (s.anno || annoScolastico()) : "scegli la scuola") + '</div></div></div></header>';
-  h += '<main id="corpo">' + (installaHtml()) + (parte === "oggi" ? oggiHtml(p, s) : parte === "piano" ? pianoHtml(p, s) : parte === "trova" ? trovaHtml(p, s) : parte === "lezioni" ? lezioniHtml(p, s) : ioHtml(p, s)) + '</main>';
+    '<div class="classe">' + esc(s.grado ? testoClasse(s) + " · " + (s.anno || annoScolastico()) : "scegli la scuola") + '</div></div>' +
+    '<button type="button" class="tastoCalc' + (parte === "calcola" ? ' su' : '') + '" onclick="vai(\'calcola\')" aria-label="Calcolatrice" title="Calcolatrice">' + ico("calcola") + '</button></div></header>';
+  h += '<main id="corpo">' + (installaHtml()) + (parte === "oggi" ? oggiHtml(p, s) : parte === "piano" ? pianoHtml(p, s) : parte === "trova" ? trovaHtml(p, s) : parte === "lezioni" ? lezioniHtml(p, s) : parte === "calcola" ? calcolaHtml() : ioHtml(p, s)) + '</main>';
   const rit = argomenti().filter(x => !x.fatto && x.entro && x.entro < oggiIso()).length, rip = daRipassare(s).length;
   h += '<nav class="sotto" aria-label="Sezioni">' + [["oggi", "Oggi"], ["piano", "Piano"], ["lezioni", "Lezioni"], ["trova", "Trova"], ["io", "Scuola"]].map(([k, t]) =>
     '<button type="button" class="' + (parte === k ? "su" : "") + '"' + (parte === k ? ' aria-current="page"' : '') + ' onclick="vai(\'' + k + '\')">' + ico(k) + '<span>' + t + '</span>' +
     (k === "piano" && rit ? '<b class="pallino">' + rit + '</b>' : '') + (k === "lezioni" && rip ? '<b class="pallino">' + rip + '</b>' : '') + '</button>').join("") + '</nav>';
   app.innerHTML = h;
+  if(parte === "calcola" && CALC.parte === "funzioni" && document.getElementById("grafico")) setTimeout(disegnaGrafico, 0);
+  if(parte === "calcola" && CALC.parte === "calcola") setTimeout(anteprimaCalc, 0);
+  if(parte === "calcola" && CALC.parte === "fisica"){ const r = document.querySelector(".argFis"), su = r && r.querySelector(".su"); if(su) r.scrollLeft = su.offsetLeft - 16; }
 }
 function vai(k){ parte = k; render(); window.scrollTo(0, 0); }
 
