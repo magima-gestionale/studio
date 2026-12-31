@@ -82,6 +82,7 @@ main{max-width:720px;margin:0 auto;padding:14px 12px calc(var(--sotto) + 84px)}
 .link{background:none;border:0;padding:4px 0;color:var(--verdeScuro);font-weight:600;text-decoration:underline;cursor:pointer}
 .filtri{margin-bottom:12px}
 .filtriRiga{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px}
+.filtriRiga.uni{grid-template-columns:minmax(0,1fr) 112px}
 select,input:not([type=checkbox]):not([type=radio]),textarea{width:100%;border:1px solid #CAD3CC;border-radius:10px;background:#fff;padding:11px 12px;min-height:46px;margin-bottom:8px}
 textarea{min-height:70px}
 .modulo label,.foglio label,.soloCampo{display:block;font-size:13.5px;font-weight:600;color:var(--tenue)}
@@ -323,6 +324,12 @@ function argomentiDelCatalogo(grado, classe, indirizzo){
     Object.keys(c).forEach(m => { out[m] = dividi(c[m]); });
     return out;
   }
+  /* (31/12/2026) l'universita': gli esami del corso di laurea (in «indirizzo») per l'anno di corso */
+  if(grado === "universita"){
+    const c = (CORSI_UNI_STUDIO[indirizzo] || {})[classe] || {};
+    Object.keys(c).forEach(m => { out[m] = dividi(c[m]); });
+    return out;
+  }
   if(grado !== "superiore") return out;
   const cl = Number(classe);
   BASE_SUP_STUDIO.concat(MATERIE_INDIRIZZO_STUDIO[indirizzo] || MATERIE_INDIRIZZO_STUDIO["Liceo scientifico"]).forEach(r => {
@@ -336,6 +343,209 @@ function argomentiDelCatalogo(grado, classe, indirizzo){
   return out;
 }
 
+/* L'UNIVERSITA' (31/12/2026). Marco: «nell'app Studio aggiungi anche l'universita'». Per l'universita' non c'e' un
+   programma nazionale: qui ci sono gli esami tipici dei corsi di laurea piu' diffusi, anno per anno, con gli argomenti
+   principali di ogni esame, presi dai piani di studio piu' comuni (triennali e i primi tre anni dei cicli unici).
+   Sono PROPOSTE: ogni ateneo ha il suo piano di studi, e quello vero si scrive a mano con «+ Argomento».
+   Nello studio della persona il corso di laurea sta in «indirizzo» (come l'indirizzo della superiore), la classe e'
+   l'anno di corso (1-6). Lo stesso blocco sta nell'app (catalogo.js) e in MAGIMA (ufficio.js). */
+const CORSI_UNI_STUDIO = {
+"Economia aziendale":{
+ 1:{"Economia aziendale":"L'azienda e i suoi soggetti; Il sistema delle operazioni di gestione; Il reddito e il capitale; Equilibrio economico, finanziario e patrimoniale; Le forme giuridiche dell'impresa",
+  "Matematica generale":"Insiemi e funzioni; Limiti e continuità; Derivate e studio di funzione; Integrali; Matrici e sistemi lineari; Matematica finanziaria: capitalizzazione e sconto",
+  "Diritto privato":"Le fonti del diritto; Persone fisiche e giuridiche; I diritti reali; Le obbligazioni; Il contratto; La responsabilità civile",
+  "Microeconomia":"Domanda e offerta; Le scelte del consumatore; La produzione e i costi; La concorrenza perfetta; Monopolio e oligopolio; I fallimenti del mercato",
+  "Ragioneria":"La partita doppia; Le scritture di esercizio; Le scritture di assestamento; Il bilancio d'esercizio; Lo stato patrimoniale e il conto economico",
+  "Inglese":"Business English: lessico di base; Leggere un testo economico; Scrivere una mail formale; Il livello B1/B2"},
+ 2:{"Macroeconomia":"Il PIL e la contabilità nazionale; Consumi, risparmio e investimenti; Il modello IS-LM; Moneta e inflazione; Disoccupazione; La politica fiscale e monetaria",
+  "Statistica":"Statistica descrittiva; Probabilità; Variabili casuali; Campionamento e stima; Test di ipotesi; La regressione lineare",
+  "Diritto commerciale":"L'imprenditore; Le società di persone; Le società di capitali; La S.r.l. e la S.p.A.; I titoli di credito; La crisi d'impresa",
+  "Economia e gestione delle imprese":"Strategia e vantaggio competitivo; L'analisi del settore; Le funzioni aziendali; Il marketing; Innovazione e crescita",
+  "Contabilità e bilancio":"I principi contabili (OIC e IAS/IFRS); Le valutazioni di bilancio; La nota integrativa; Il rendiconto finanziario; L'analisi per indici"},
+ 3:{"Finanza aziendale":"Il valore del denaro nel tempo; La valutazione degli investimenti (VAN, TIR); Il costo del capitale; La struttura finanziaria; Il capitale circolante",
+  "Programmazione e controllo":"La contabilità analitica; I centri di costo; Il budget; L'analisi degli scostamenti; Gli indicatori di performance",
+  "Diritto tributario":"Le imposte e i principi costituzionali; L'IRPEF; L'IRES; L'IVA; Accertamento e riscossione",
+  "Marketing":"La segmentazione del mercato; Il posizionamento; Il marketing mix; Il prodotto e la marca; Il marketing digitale",
+  "Prova finale":"Scegliere l'argomento e il relatore; La ricerca delle fonti; L'indice; Scrivere i capitoli; La bibliografia; La discussione"}},
+"Giurisprudenza":{
+ 1:{"Istituzioni di diritto privato":"Le fonti; I soggetti; I beni e i diritti reali; Le obbligazioni; Il contratto; La famiglia e le successioni",
+  "Diritto costituzionale":"Lo Stato e le forme di governo; La Costituzione; Le fonti del diritto; Parlamento, Governo, Presidente della Repubblica; La Corte costituzionale; I diritti fondamentali",
+  "Istituzioni di diritto romano":"Le fonti del diritto romano; Le persone; Il processo; La proprietà e il possesso; Le obbligazioni e i contratti",
+  "Filosofia del diritto":"Diritto e morale; Il giusnaturalismo; Il positivismo giuridico; Norma e ordinamento; L'interpretazione",
+  "Storia del diritto medievale e moderno":"Il diritto comune; I glossatori e i commentatori; Il diritto canonico; Le codificazioni"},
+ 2:{"Diritto penale":"Il principio di legalità; Il reato: fatto, antigiuridicità, colpevolezza; Il tentativo; Il concorso di persone; Le pene e le misure di sicurezza",
+  "Diritto amministrativo":"La pubblica amministrazione; Il procedimento amministrativo; Il provvedimento; L'invalidità degli atti; La giustizia amministrativa",
+  "Diritto commerciale":"L'impresa e l'imprenditore; Le società; I contratti d'impresa; I titoli di credito; La crisi d'impresa",
+  "Economia politica":"Domanda e offerta; I mercati; Il reddito nazionale; Moneta e inflazione; La politica economica",
+  "Diritto dell'Unione europea":"Le istituzioni dell'Unione; Le fonti; Il rapporto con il diritto interno; Le libertà fondamentali; La Corte di giustizia"},
+ 3:{"Diritto civile":"Il contratto in generale; I singoli contratti; La responsabilità contrattuale ed extracontrattuale; Le garanzie",
+  "Diritto processuale civile":"La giurisdizione e la competenza; Le parti e l'azione; Il processo di primo grado; Le impugnazioni; L'esecuzione forzata",
+  "Diritto del lavoro":"Il rapporto di lavoro subordinato; Il contratto collettivo; Diritti e obblighi; Il licenziamento; Il sindacato e lo sciopero",
+  "Diritto internazionale":"Le fonti; I soggetti; I trattati; La responsabilità degli Stati; Le Nazioni Unite",
+  "Diritto tributario":"I principi; L'obbligazione tributaria; Le imposte dirette; L'IVA; Il processo tributario"}},
+"Ingegneria informatica":{
+ 1:{"Analisi matematica I":"Numeri reali e complessi; Successioni e limiti; Funzioni continue; Derivate e studio di funzione; Integrali; Serie numeriche",
+  "Geometria e algebra lineare":"Vettori e matrici; Sistemi lineari; Spazi vettoriali; Applicazioni lineari; Autovalori e diagonalizzazione; Rette e piani nello spazio",
+  "Fondamenti di informatica":"Algoritmi e diagrammi di flusso; Il linguaggio C (o Python); Tipi, variabili, cicli; Funzioni e ricorsione; Array e stringhe; Puntatori e strutture",
+  "Fisica I":"Cinematica; Dinamica del punto; Lavoro ed energia; Quantità di moto e urti; Il corpo rigido; Termodinamica",
+  "Analisi matematica II":"Funzioni di più variabili; Derivate parziali e massimi e minimi; Integrali doppi e tripli; Equazioni differenziali; Integrali di linea e di superficie"},
+ 2:{"Algoritmi e strutture dati":"La complessità; Ordinamento; Liste, pile e code; Alberi e heap; Tabelle hash; Grafi e cammini minimi",
+  "Calcolatori elettronici":"La rappresentazione dei dati; Le reti logiche; L'architettura del processore; Il linguaggio assembly; La memoria e la cache",
+  "Fisica II":"Il campo elettrico; Il potenziale; I circuiti in corrente continua; Il campo magnetico; L'induzione; Le onde elettromagnetiche",
+  "Programmazione a oggetti":"Classi e oggetti; Incapsulamento; Ereditarietà e polimorfismo; Le eccezioni; Le collezioni; I principi di progettazione",
+  "Elettrotecnica":"Le leggi di Kirchhoff; I bipoli; Il regime sinusoidale; La potenza; I circuiti trifase"},
+ 3:{"Basi di dati":"Il modello relazionale; L'algebra relazionale; Il linguaggio SQL; La progettazione concettuale (E-R); La normalizzazione; Le transazioni",
+  "Sistemi operativi":"Processi e thread; Lo scheduling; La sincronizzazione; La memoria virtuale; Il file system",
+  "Reti di calcolatori":"Il modello a livelli; Il livello fisico e di collegamento; IP e l'instradamento; TCP e UDP; Le applicazioni di rete",
+  "Ingegneria del software":"Il ciclo di vita del software; I requisiti; UML; I pattern di progettazione; Il test; Agile e Scrum",
+  "Prova finale":"L'argomento e il relatore; Il progetto o il tirocinio; Scrivere la tesi; La presentazione"}},
+"Ingegneria gestionale":{
+ 1:{"Analisi matematica I":"Numeri reali; Limiti e continuità; Derivate e studio di funzione; Integrali; Serie",
+  "Geometria e algebra lineare":"Matrici e determinanti; Sistemi lineari; Spazi vettoriali; Autovalori; Geometria analitica",
+  "Fondamenti di informatica":"Algoritmi; Programmazione in un linguaggio (C, Python o MATLAB); Cicli e funzioni; Strutture dati di base",
+  "Fisica I":"Cinematica; Dinamica; Lavoro ed energia; Corpo rigido; Termodinamica",
+  "Economia e organizzazione aziendale":"L'impresa e il mercato; I costi; Il bilancio; Le strutture organizzative; Le decisioni d'investimento"},
+ 2:{"Ricerca operativa":"La programmazione lineare; Il metodo del simplesso; La dualità; La programmazione intera; Problemi su grafi",
+  "Statistica e calcolo delle probabilità":"Probabilità; Variabili casuali; Stima; Test di ipotesi; Regressione",
+  "Analisi matematica II":"Funzioni di più variabili; Ottimizzazione; Integrali multipli; Equazioni differenziali",
+  "Fisica II":"Elettrostatica; Circuiti; Magnetismo; Induzione",
+  "Tecnologia dei materiali":"Struttura dei materiali; Proprietà meccaniche; Metalli e leghe; Polimeri; Ceramici e compositi"},
+ 3:{"Gestione degli impianti industriali":"Il layout dell'impianto; La capacità produttiva; La manutenzione; La sicurezza; Gli impianti di servizio",
+  "Gestione della produzione e logistica":"La previsione della domanda; La pianificazione (MRP); La gestione delle scorte; Lean production; La catena di fornitura",
+  "Gestione aziendale e controllo":"Contabilità analitica; Il budget; Gli scostamenti; La valutazione degli investimenti",
+  "Sistemi informativi aziendali":"I processi aziendali; Gli ERP; Le basi di dati; Business intelligence",
+  "Prova finale":"L'argomento e il relatore; Il tirocinio in azienda; Scrivere la tesi; La presentazione"}},
+"Informatica":{
+ 1:{"Programmazione":"Algoritmi e problemi; Il linguaggio (C, Java o Python); Variabili, condizioni, cicli; Funzioni e ricorsione; Array, liste e stringhe; Il debug",
+  "Analisi matematica":"Limiti; Derivate; Integrali; Serie",
+  "Matematica discreta e logica":"Insiemi, relazioni e funzioni; Il calcolo proposizionale; L'induzione; Il calcolo combinatorio; I grafi",
+  "Architettura degli elaboratori":"La rappresentazione dell'informazione; Le reti logiche; Il processore; L'assembly; La gerarchia di memoria",
+  "Algebra lineare":"Matrici; Sistemi lineari; Spazi vettoriali; Autovalori"},
+ 2:{"Algoritmi e strutture dati":"La complessità; Ordinamento e ricerca; Alberi; Hash; Grafi; Programmazione dinamica",
+  "Sistemi operativi":"Processi e thread; Scheduling; Sincronizzazione; Memoria; File system",
+  "Basi di dati":"Modello relazionale; SQL; Progettazione E-R; Normalizzazione; Transazioni",
+  "Calcolo delle probabilità e statistica":"Probabilità; Variabili casuali; Stima; Test",
+  "Programmazione a oggetti":"Classi e oggetti; Ereditarietà; Interfacce; Eccezioni; Collezioni"},
+ 3:{"Reti di calcolatori":"I livelli; IP; TCP e UDP; HTTP e le applicazioni; La sicurezza di rete",
+  "Ingegneria del software":"Requisiti; UML; Design pattern; Test; Metodi agili",
+  "Linguaggi di programmazione e compilatori":"Grammatiche; Analisi lessicale; Analisi sintattica; Semantica; Generazione del codice",
+  "Intelligenza artificiale":"Ricerca nello spazio degli stati; Logica e conoscenza; Apprendimento automatico; Reti neurali",
+  "Prova finale":"Il progetto o il tirocinio; Scrivere la tesi; La presentazione"}},
+"Medicina e chirurgia":{
+ 1:{"Chimica e propedeutica biochimica":"La struttura dell'atomo; I legami chimici; Le soluzioni e il pH; La chimica organica; Le biomolecole",
+  "Fisica medica":"Meccanica e fluidi; Termodinamica; Elettricità; Le radiazioni; La radioprotezione",
+  "Biologia e genetica":"La cellula; Il DNA e la sintesi proteica; Il ciclo cellulare; Mendel e l'ereditarietà; Le malattie genetiche",
+  "Istologia ed embriologia":"I tessuti epiteliali; Il tessuto connettivo; Muscoli e nervi; Lo sviluppo dell'embrione",
+  "Anatomia umana I":"L'apparato locomotore; Il cuore e i vasi; L'apparato respiratorio; L'apparato digerente"},
+ 2:{"Anatomia umana II":"Il sistema nervoso centrale; Il sistema nervoso periferico; Gli organi di senso; Il sistema endocrino",
+  "Biochimica":"Gli enzimi; Il metabolismo dei carboidrati; Il metabolismo dei lipidi; Il metabolismo delle proteine; La regolazione ormonale",
+  "Fisiologia I":"La membrana e il potenziale d'azione; Il muscolo; Il cuore e la circolazione; Il respiro",
+  "Microbiologia":"I batteri; I virus; I funghi e i parassiti; Gli antibiotici",
+  "Inglese scientifico":"Leggere un articolo scientifico; Il lessico medico; Il livello B2"},
+ 3:{"Fisiologia II":"Il rene; La digestione; Il sistema endocrino; Il sistema nervoso",
+  "Patologia generale":"Il danno cellulare; L'infiammazione; La riparazione dei tessuti; L'immunologia; I tumori",
+  "Immunologia":"L'immunità innata; Gli anticorpi; I linfociti T; Allergie e autoimmunità",
+  "Semeiotica medica":"L'anamnesi; L'esame obiettivo; I segni e i sintomi; Il rapporto con il paziente",
+  "Metodologia medico-scientifica":"Epidemiologia; Statistica medica; La medicina basata sulle prove"}},
+"Psicologia":{
+ 1:{"Psicologia generale":"Percezione; Attenzione; Memoria; Apprendimento; Motivazione ed emozioni; Linguaggio e pensiero",
+  "Psicologia dello sviluppo":"Le teorie (Piaget, Vygotskij); L'attaccamento; Lo sviluppo cognitivo; Il linguaggio; L'adolescenza",
+  "Psicometria":"Statistica descrittiva; Probabilità; Inferenza; Correlazione e regressione; I test psicologici",
+  "Fondamenti anatomo-fisiologici dell'attività psichica":"Il neurone; Il sistema nervoso; I neurotrasmettitori; Il cervello e il comportamento",
+  "Storia della psicologia":"Le origini; Il comportamentismo; La Gestalt; La psicoanalisi; Il cognitivismo"},
+ 2:{"Psicologia sociale":"Gli atteggiamenti; L'influenza sociale; I gruppi; Stereotipi e pregiudizi; La comunicazione",
+  "Psicologia della personalità":"Le teorie dei tratti; La psicoanalisi; Le teorie cognitive; La valutazione della personalità",
+  "Psicologia clinica":"La normalità e la patologia; Il colloquio clinico; I disturbi principali; La diagnosi",
+  "Metodologia della ricerca":"Il metodo sperimentale; Le variabili; I disegni di ricerca; L'etica della ricerca",
+  "Neuropsicologia":"Le funzioni cognitive; Le afasie; I disturbi della memoria; La valutazione neuropsicologica"},
+ 3:{"Psicologia del lavoro e delle organizzazioni":"La selezione del personale; La motivazione al lavoro; Il clima organizzativo; Lo stress lavoro-correlato",
+  "Psicodinamica":"Freud; Le relazioni oggettuali; I meccanismi di difesa; Il transfert",
+  "Psicologia dell'educazione":"Apprendimento e scuola; La motivazione allo studio; I disturbi dell'apprendimento",
+  "Psicopatologia":"I disturbi d'ansia; I disturbi dell'umore; I disturbi psicotici; I disturbi di personalità",
+  "Prova finale":"L'argomento e il relatore; La ricerca bibliografica; Scrivere la tesi; La discussione"}},
+"Lettere":{
+ 1:{"Letteratura italiana":"Le origini e lo Stilnovo; Dante; Petrarca; Boccaccio; L'Umanesimo e il Rinascimento",
+  "Linguistica italiana":"Dal latino all'italiano; Fonetica e fonologia; Morfologia e sintassi; L'italiano contemporaneo",
+  "Letteratura latina":"Le origini; Plauto e Terenzio; Cicerone; Virgilio; Orazio e Ovidio",
+  "Storia medievale":"La caduta dell'Impero romano; L'Alto Medioevo; Il feudalesimo; I Comuni; La crisi del Trecento",
+  "Geografia":"Cartografia; Popolazione e città; Geografia economica; Il territorio italiano"},
+ 2:{"Letteratura italiana moderna":"Ariosto e Tasso; Il Seicento; L'Illuminismo; Foscolo; Manzoni; Leopardi",
+  "Filologia romanza":"Le lingue romanze; I primi documenti; La lirica provenzale; L'edizione critica",
+  "Storia moderna":"Le scoperte geografiche; La Riforma; Gli Stati assoluti; Le rivoluzioni",
+  "Letteratura greca":"Omero; La lirica; La tragedia; La storiografia; L'età ellenistica",
+  "Storia dell'arte":"Il Medioevo; Il Rinascimento; Il Barocco; L'arte moderna"},
+ 3:{"Letteratura italiana contemporanea":"Verga e il Verismo; Pascoli e D'Annunzio; Pirandello e Svevo; La poesia del Novecento; Il romanzo del secondo Novecento",
+  "Storia contemporanea":"L'Ottocento; Le guerre mondiali; I totalitarismi; L'Italia repubblicana",
+  "Glottologia":"Le famiglie linguistiche; L'indoeuropeo; Il mutamento linguistico",
+  "Letterature comparate":"I generi letterari; I temi e i miti; La traduzione",
+  "Prova finale":"L'argomento e il relatore; La ricerca delle fonti; Scrivere la tesi; La discussione"}},
+"Lingue e culture straniere":{
+ 1:{"Lingua inglese I":"Fonetica; Grammatica avanzata; Lessico; Scrittura accademica; Il livello B2",
+  "Letteratura inglese I":"Il Medioevo e Chaucer; Shakespeare; Il Seicento; Il romanzo del Settecento",
+  "Seconda lingua I":"Fonetica; Grammatica di base; Comprensione e produzione orale; Il livello B1",
+  "Linguistica generale":"Fonetica e fonologia; Morfologia; Sintassi; Semantica e pragmatica",
+  "Letteratura italiana":"Dante; Petrarca e Boccaccio; Il Rinascimento; L'Ottocento"},
+ 2:{"Lingua inglese II":"Traduzione; Varietà dell'inglese; Testi specialistici; Il livello C1",
+  "Letteratura inglese II":"Il Romanticismo; Il romanzo vittoriano; Il Modernismo",
+  "Seconda lingua II":"Grammatica avanzata; Traduzione; Il livello B2",
+  "Letteratura della seconda lingua":"Gli autori principali; I movimenti; La lettura dei testi",
+  "Terza lingua o cultura":"Basi della lingua; Storia e cultura del paese"},
+ 3:{"Lingua inglese III":"Traduzione specialistica; Interpretazione; Il livello C1/C2",
+  "Seconda lingua III":"Traduzione; Il livello C1",
+  "Letteratura angloamericana":"Le origini; L'Ottocento americano; Il Novecento",
+  "Didattica delle lingue":"Le teorie dell'apprendimento; I metodi; La valutazione",
+  "Prova finale":"L'argomento e il relatore; Scrivere la tesi (anche in lingua); La discussione"}},
+"Scienze biologiche":{
+ 1:{"Chimica generale e inorganica":"La struttura atomica; I legami; Le reazioni; L'equilibrio chimico; Acidi e basi; L'elettrochimica",
+  "Matematica e statistica":"Funzioni; Derivate; Integrali; Statistica descrittiva; Probabilità",
+  "Citologia e istologia":"La cellula; Le membrane; Gli organuli; I tessuti",
+  "Botanica":"La cellula vegetale; I tessuti delle piante; La fotosintesi; La classificazione",
+  "Fisica":"Meccanica; Fluidi; Termodinamica; Elettromagnetismo; Ottica"},
+ 2:{"Chimica organica":"Gli idrocarburi; I gruppi funzionali; La stereochimica; Le reazioni organiche; Le biomolecole",
+  "Biochimica":"Le proteine; Gli enzimi; Il metabolismo; La bioenergetica",
+  "Genetica":"Mendel; La genetica molecolare; Le mutazioni; La genetica di popolazione",
+  "Zoologia":"La classificazione animale; Gli invertebrati; I vertebrati; L'evoluzione",
+  "Microbiologia":"I batteri; I virus; La crescita microbica; La microbiologia applicata"},
+ 3:{"Biologia molecolare":"La replicazione del DNA; La trascrizione; La traduzione; La regolazione genica; Le tecniche (PCR, clonaggio)",
+  "Fisiologia":"La cellula eccitabile; Il sistema nervoso; La circolazione; La respirazione; Il rene",
+  "Ecologia":"Popolazioni e comunità; Gli ecosistemi; I cicli biogeochimici; La biodiversità",
+  "Igiene":"L'epidemiologia; La prevenzione; L'igiene degli alimenti e dell'ambiente",
+  "Prova finale":"Il tirocinio in laboratorio; Scrivere la tesi; La presentazione"}},
+"Architettura":{
+ 1:{"Disegno dell'architettura":"Le proiezioni ortogonali; L'assonometria; La prospettiva; Il rilievo; Il disegno al CAD",
+  "Storia dell'architettura I":"L'architettura antica; Il Medioevo; Il Rinascimento",
+  "Matematica":"Geometria analitica; Funzioni; Derivate e integrali; Matrici",
+  "Laboratorio di progettazione I":"Lo spazio e la forma; L'abitazione; Il progetto e le sue tavole; Il plastico",
+  "Fondamenti di urbanistica":"La città e la sua storia; Il piano regolatore; Gli standard urbanistici"},
+ 2:{"Statica e scienza delle costruzioni":"Le forze e l'equilibrio; Le travi; Le sollecitazioni; La resistenza dei materiali",
+  "Storia dell'architettura II":"Il Barocco; Il Neoclassicismo; L'architettura moderna",
+  "Tecnologia dell'architettura":"I materiali da costruzione; Gli elementi tecnici; Le chiusure e le coperture; Il dettaglio costruttivo",
+  "Laboratorio di progettazione II":"L'edificio pubblico; Il rapporto con il luogo; La struttura nel progetto",
+  "Fisica tecnica":"Termodinamica; Trasmissione del calore; L'acustica; L'illuminazione"},
+ 3:{"Progettazione strutturale":"Il cemento armato; L'acciaio; Il legno; Il calcolo delle strutture",
+  "Restauro":"Teorie del restauro; Il rilievo dei degradi; Il progetto di restauro",
+  "Urbanistica":"Il piano urbanistico; La rigenerazione urbana; Lo spazio pubblico",
+  "Estimo":"Il valore degli immobili; I metodi di stima; Il computo metrico",
+  "Laboratorio di sintesi":"Il progetto completo; Le tavole finali; La presentazione"}},
+"Design della moda":{
+ 1:{"Storia della moda e del costume":"Il costume antico e medievale; Il Rinascimento e il Barocco; L'Ottocento; Il Novecento e i grandi stilisti; La moda di oggi",
+  "Disegno e figurino di moda":"Le proporzioni della figura; Il figurino; Il disegno tecnico in piano (flat); Il colore e i materiali nel disegno",
+  "Laboratorio di modellistica I":"Le misure del corpo; Il cartamodello della gonna; Il corpino e la manica; I pantaloni; Le taglie",
+  "Cultura dei materiali tessili":"Le fibre naturali e artificiali; I filati; Tessuti a navetta e a maglia; Nobilitazione e finissaggi; Le etichette di composizione",
+  "Fondamenti di design":"La forma e la funzione; Il colore; La composizione; Il progetto"},
+ 2:{"Laboratorio di progettazione moda":"La ricerca di tendenza; Il moodboard; La collezione; Il capo campione",
+  "Modellistica e confezione":"La giacca; Il cappotto; Le trasformazioni del modello; La confezione e le cuciture; Il CAD per la modellistica",
+  "Marketing della moda":"Il sistema moda; Il consumatore; Il marchio; La distribuzione e il retail; Il calendario delle collezioni",
+  "Fotografia e comunicazione di moda":"Lo shooting; Lo still life; Il lookbook; I social media",
+  "Inglese per la moda":"Il lessico della moda; Le schede tecniche in inglese; Presentare una collezione"},
+ 3:{"Laboratorio di collezione":"La collezione completa; Le schede tecniche; I prototipi; La sfilata o la presentazione",
+  "Industrializzazione del prodotto moda":"La distinta base; Il piazzamento e il taglio; Il ciclo di produzione; I costi del capo; Il controllo qualità",
+  "Moda sostenibile":"L'impatto del tessile; I materiali sostenibili; La filiera tracciabile; Il riciclo",
+  "Gestione del prodotto e merchandising":"Il piano collezione; Prezzi e margini; L'assortimento; Il visual merchandising",
+  "Prova finale":"Il progetto di tesi; Il portfolio; La presentazione"}}
+};
+const CORSI_UNI_LISTA = Object.keys(CORSI_UNI_STUDIO);
+
 /* ==========================================================================
    STUDIO · l'app per il telefono (31/12/2026)
    Lo stesso Studio di MAGIMA (patch-10e188), fatto per il telefono e senza bisogno di MAGIMA:
@@ -346,9 +556,10 @@ function argomentiDelCatalogo(grado, classe, indirizzo){
    Il catalogo degli argomenti (catalogo.js) e' lo stesso di MAGIMA.
    ========================================================================== */
 const CHIAVE = "magima-studio-v1";
-const VERSIONE_APP = "1.0 · 31/12/2026";
+const VERSIONE_APP = "1.1 · 31/12/2026";
 const GRADI = [{k:"primaria", et:"Scuola primaria (elementare)", classi:5}, {k:"media", et:"Scuola media", classi:3},
-  {k:"superiore", et:"Scuola superiore", classi:5}];
+  {k:"superiore", et:"Scuola superiore", classi:5}, {k:"universita", et:"Università", classi:6}];
+const UNI = s => !!s && s.grado === "universita";
 const COLORI = ["#DCE8F5", "#DDEFD9", "#FBF0D4", "#F3DDE6", "#E4DFF3", "#D8EFEC", "#F5E3D3", "#E6E9EE"];
 const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 
@@ -378,12 +589,15 @@ function dataBreve(s){ if(!s) return "senza data"; const o = oggiIso(); if(s ===
 function lunedi(s){ const d = new Date(s + "T12:00:00"); return piuGiorni(s, -((d.getDay() + 6) % 7)); }
 function inizioAnno(o){ o = o || oggiIso(); const y = +o.slice(0, 4), m = +o.slice(5, 7); return m >= 9 ? y : y - 1; }
 function annoScolastico(o){ const y = inizioAnno(o); return y + "/" + String(y + 1).slice(2); }
-function fineAnno(s){ const y = +String((s && s.anno) || annoScolastico()).slice(0, 4) || inizioAnno(); return (y + 1) + "-06-10"; }
+function fineAnno(s){ const y = +String((s && s.anno) || annoScolastico()).slice(0, 4) || inizioAnno(); return (y + 1) + (UNI(s) ? "-07-31" : "-06-10"); }
 function classeDaEta(nato){ const y = +String(nato || "").slice(0, 4); if(!y) return null; const n = inizioAnno() - y - 5;
-  if(n >= 1 && n <= 5) return {grado:"primaria", classe:n}; if(n >= 6 && n <= 8) return {grado:"media", classe:n - 5}; if(n >= 9 && n <= 13) return {grado:"superiore", classe:n - 8}; return null; }
+  if(n >= 1 && n <= 5) return {grado:"primaria", classe:n}; if(n >= 6 && n <= 8) return {grado:"media", classe:n - 5}; if(n >= 9 && n <= 13) return {grado:"superiore", classe:n - 8};
+  if(n >= 14 && n <= 18) return {grado:"universita", classe:n - 13}; return null; }
 function eta(nato){ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(nato || ""))) return null; const o = oggiIso(); let e = +o.slice(0, 4) - +nato.slice(0, 4); if(o.slice(5) < nato.slice(5)) e--; return e; }
-function testoClasse(s){ if(!s || !s.grado) return ""; const n = s.grado === "primaria" ? "elementare" : s.grado === "media" ? "media" : "superiore";
+/* l'universita': «2º anno di Economia aziendale»; «della 3ª media» ma «del 2º anno di ...» */
+function testoClasse(s){ if(!s || !s.grado) return ""; if(UNI(s)) return (s.classe ? s.classe + "º anno di " : "") + (s.indirizzo || "università"); const n = s.grado === "primaria" ? "elementare" : s.grado === "media" ? "media" : "superiore";
   return (s.classe ? s.classe + "ª " : "") + n + (s.sezione ? " " + s.sezione : "") + (s.grado === "superiore" && s.indirizzo ? " · " + s.indirizzo : ""); }
+function dellaClasse(s){ return (UNI(s) ? "del " : "della ") + testoClasse(s); }
 function colore(m){ let h = 0; String(m || "").split("").forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return COLORI[h % COLORI.length]; }
 function gruppi(l){ const g = {}; l.forEach(x => { const m = x.materia || "Altro"; (g[m] = g[m] || []).push(x); }); return g; }
 function ordina(a, b){ return String(a.entro || "9999").localeCompare(String(b.entro || "9999")) || String(a.materia).localeCompare(String(b.materia), "it"); }
@@ -460,7 +674,7 @@ function rigaHtml(x, conMateria){
     '<span class="quando">' + (x.fatto ? "fatto" : esc(dataBreve(x.entro))) + '</span></div>';
 }
 function oggiHtml(p, s){
-  if(!s.grado) return '<section class="carta vuoto"><h2>Per cominciare</h2><p>Scegli la scuola e la classe: l’app propone gli argomenti di quella classe.</p><button class="tasto" type="button" onclick="vai(\'io\')">Scegli la scuola</button></section>';
+  if(!s.grado) return '<section class="carta vuoto"><h2>Per cominciare</h2><p>Scegli la scuola e la classe, o l’università e il corso: l’app propone gli argomenti da studiare.</p><button class="tasto" type="button" onclick="vai(\'io\')">Scegli la scuola</button></section>';
   const o = oggiIso(), dom = piuGiorni(lunedi(o), 6), l = s.argomenti, fatti = l.filter(x => x.fatto).length;
   const daFare = l.filter(x => !x.fatto).sort(ordina);
   const rit = daFare.filter(x => x.entro && x.entro < o), sett = daFare.filter(x => x.entro && x.entro >= o && x.entro <= dom);
@@ -468,7 +682,7 @@ function oggiHtml(p, s){
   const pc = l.length ? Math.round(fatti * 100 / l.length) : 0;
   let h = '<section class="carta riassunto"><div class="cerchio" style="--p:' + pc + '"><span>' + pc + '%</span></div><div><h2>Ciao ' + esc(String(p.nome).split(" ")[0]) + '</h2>' +
     '<p>' + (l.length ? fatti + ' argomenti fatti su ' + l.length + '.' : 'Il piano è vuoto.') + (rit.length ? ' <b class="rosso">' + rit.length + ' in ritardo.</b>' : '') + '</p></div></section>';
-  if(!l.length) return h + '<section class="carta vuoto"><p>In «Trova» ci sono gli argomenti della ' + esc(testoClasse(s)) + ': si spuntano e si mettono nel piano.</p><button class="tasto" type="button" onclick="vai(\'trova\')">Trova gli argomenti</button></section>';
+  if(!l.length) return h + '<section class="carta vuoto"><p>In «Trova» ci sono ' + (UNI(s) ? 'gli esami ' : 'gli argomenti ') + esc(dellaClasse(s)) + ': si spuntano e si mettono nel piano.</p><button class="tasto" type="button" onclick="vai(\'trova\')">Trova gli argomenti</button></section>';
   if(rit.length) h += '<section class="carta"><h3 class="rosso">In ritardo</h3>' + rit.map(x => rigaHtml(x)).join("") + '</section>';
   h += '<section class="carta"><h3>Questa settimana</h3>' + (sett.length ? sett.map(x => rigaHtml(x)).join("") : '<p class="piccolo">Niente da fare fino a domenica.</p>') + '</section>';
   if(poi.length) h += '<section class="carta"><h3>Dopo</h3>' + poi.map(x => rigaHtml(x)).join("") + '<button class="link" type="button" onclick="vai(\'piano\')">Tutto il piano</button></section>';
@@ -500,18 +714,21 @@ function pianoHtml(p, s){
 }
 
 /* ---------- trova gli argomenti ---------- */
-function scuolaTrova(s){ return trovaScuola || {grado:s.grado || "primaria", classe:s.classe || 1, indirizzo:s.indirizzo || INDIRIZZI_STUDIO[0]}; }
+function scuolaTrova(s){ return trovaScuola || {grado:s.grado || "primaria", classe:s.classe || 1, indirizzo:s.indirizzo || (UNI(s) ? CORSI_UNI_LISTA[0] : INDIRIZZI_STUDIO[0])}; }
+/* i corsi da scegliere in Trova: quelli del catalogo, piu' quello della persona se e' scritto a mano */
+function corsiTrova(sc){ return CORSI_UNI_LISTA.indexOf(sc.indirizzo) < 0 && sc.indirizzo ? [sc.indirizzo].concat(CORSI_UNI_LISTA) : CORSI_UNI_LISTA; }
 function trovaHtml(p, s){
   const sc = scuolaTrova(s), cat = argomentiDelCatalogo(sc.grado, sc.classe, sc.indirizzo), g = GRADI.find(x => x.k === sc.grado) || GRADI[0];
   const gia = new Set(s.argomenti.map(x => (x.materia + "|" + x.titolo).toLowerCase()));
   const pezzi = cerca.toLowerCase().split(/\s+/).filter(Boolean), passa = (m, t) => pezzi.every(z => (m + " " + t).toLowerCase().includes(z));
-  let h = '<section class="filtri"><div class="filtriRiga"><select aria-label="Scuola" onchange="cambiaTrova({grado:this.value,classe:1})">' + GRADI.map(x => '<option value="' + x.k + '"' + (x.k === sc.grado ? ' selected' : '') + '>' + esc(x.et) + '</option>').join("") + '</select>' +
-    '<select aria-label="Classe" onchange="cambiaTrova({classe:+this.value})">' + Array.from({length:g.classi}, (_, i) => '<option value="' + (i + 1) + '"' + (+sc.classe === i + 1 ? ' selected' : '') + '>' + (i + 1) + 'ª</option>').join("") + '</select></div>' +
+  let h = '<section class="filtri"><div class="filtriRiga' + (UNI(sc) ? ' uni' : '') + '"><select aria-label="Scuola" onchange="cambiaTrova({grado:this.value,classe:1,indirizzo:this.value===\'universita\'?CORSI_UNI_LISTA[0]:INDIRIZZI_STUDIO[0]})">' + GRADI.map(x => '<option value="' + x.k + '"' + (x.k === sc.grado ? ' selected' : '') + '>' + esc(x.et) + '</option>').join("") + '</select>' +
+    '<select aria-label="Classe" onchange="cambiaTrova({classe:+this.value})">' + Array.from({length:g.classi}, (_, i) => '<option value="' + (i + 1) + '"' + (+sc.classe === i + 1 ? ' selected' : '') + '>' + (i + 1) + (UNI(sc) ? 'º anno' : 'ª') + '</option>').join("") + '</select></div>' +
     (sc.grado === "superiore" ? '<select aria-label="Indirizzo" onchange="cambiaTrova({indirizzo:this.value})">' + INDIRIZZI_STUDIO.map(x => '<option' + (x === sc.indirizzo ? ' selected' : '') + '>' + esc(x) + '</option>').join("") + '</select>' : '') +
+    (UNI(sc) ? '<select aria-label="Corso di laurea" onchange="cambiaTrova({indirizzo:this.value})">' + corsiTrova(sc).map(x => '<option' + (x === sc.indirizzo ? ' selected' : '') + '>' + esc(x) + '</option>').join("") + '</select>' : '') +
     '<input type="search" id="cerca" placeholder="Cerca un argomento" aria-label="Cerca un argomento" value="' + esc(cerca) + '" oninput="cerca=this.value;clearTimeout(window._c);window._c=setTimeout(()=>{render();const c=document.getElementById(\'cerca\');if(c){c.focus();c.setSelectionRange(c.value.length,c.value.length);}},300)">' +
-    '<p class="piccolo">Gli argomenti tipici della ' + esc(testoClasse(sc)) + ', dalle Indicazioni nazionali e dai libri più usati: sono proposte, il programma vero lo dà l’insegnante.' + (trovaScuola ? ' <button class="link" type="button" onclick="trovaScuola=null;scelti=new Set();render()">Torna alla sua classe</button>' : '') + '</p></section>';
+    '<p class="piccolo">' + (UNI(sc) ? 'Gli esami tipici ' + esc(dellaClasse(sc)) + ', con gli argomenti principali, dai piani di studio più diffusi: sono proposte, il piano vero è quello del tuo ateneo.' : 'Gli argomenti tipici della ' + esc(testoClasse(sc)) + ', dalle Indicazioni nazionali e dai libri più usati: sono proposte, il programma vero lo dà l’insegnante.') + (trovaScuola ? ' <button class="link" type="button" onclick="trovaScuola=null;scelti=new Set();render()">Torna alla sua classe</button>' : '') + '</p></section>';
   const materie = Object.keys(cat).filter(m => cat[m].some(t => passa(m, t)));
-  if(!materie.length) return h + '<section class="carta vuoto"><p>' + (pezzi.length ? 'Nessun argomento con «' + esc(cerca) + '» in questa classe.' : 'Per questa classe non ci sono argomenti da proporre.') + ' Si può scrivere a mano con «+ Argomento» nel Piano.</p></section>';
+  if(!materie.length) return h + '<section class="carta vuoto"><p>' + (pezzi.length ? 'Nessun argomento con «' + esc(cerca) + '» ' + (UNI(sc) ? 'in quest’anno.' : 'in questa classe.') : UNI(sc) ? 'Per questo corso e quest’anno non ci sono esami da proporre: gli esami del tuo piano di studi si scrivono con «+ Argomento» nel Piano (l’esame come materia, l’appello come data).' : 'Per questa classe non ci sono argomenti da proporre.') + (UNI(sc) ? '' : ' Si può scrivere a mano con «+ Argomento» nel Piano.') + '</p></section>';
   h += materie.map(m => { const l = cat[m].filter(t => passa(m, t)), n = l.filter(t => scelti.has(m + "|" + t)).length, aperta = pezzi.length || aperte.has(m);
     return '<details class="carta materiaTrova"' + (aperta ? ' open' : '') + ' ontoggle="if(this.open)aperte.add(' + esc(JSON.stringify(m)) + ');else aperte.delete(' + esc(JSON.stringify(m)) + ')"><summary><span class="materia" style="background:' + colore(m) + '">' + esc(m) + '</span><span class="conto">' + (n ? n + ' scelti · ' : '') + l.length + '</span></summary>' +
       '<button class="link tutti" type="button" onclick="tuttiMateria(' + esc(JSON.stringify(m)) + ',' + esc(JSON.stringify(l)) + ')">Scegli tutti</button>' +
@@ -526,12 +743,12 @@ function scegli(k, si){ if(si) scelti.add(k); else scelti.delete(k); document.ge
   document.getElementById("metti").disabled = !scelti.size; document.querySelector(".mettiBarra").classList.toggle("su", scelti.size > 0); }
 function tuttiMateria(m, l){ const gia = new Set(argomenti().map(x => (x.materia + "|" + x.titolo).toLowerCase())); const lib = l.map(t => m + "|" + t).filter(k => !gia.has(k.toLowerCase()));
   const tutti = lib.every(k => scelti.has(k)); lib.forEach(k => tutti ? scelti.delete(k) : scelti.add(k)); aperte.add(m); render(); }
-function collegamenti(t, m, s){ const q = encodeURIComponent(t), qy = encodeURIComponent(t + " " + (m || "") + (s && s.classe ? " " + testoClasse({grado:s.grado, classe:s.classe}) : ""));
+function collegamenti(t, m, s){ const q = encodeURIComponent(t), qy = encodeURIComponent(t + " " + (m || "") + (s && s.classe && !UNI(s) ? " " + testoClasse({grado:s.grado, classe:s.classe}) : ""));
   return '<span class="collegamenti"><a href="https://it.wikipedia.org/w/index.php?search=' + q + '" target="_blank" rel="noopener">Wikipedia</a><a href="https://www.treccani.it/enciclopedia/ricerca/' + q + '/" target="_blank" rel="noopener">Treccani</a><a href="https://www.youtube.com/results?search_query=' + qy + '" target="_blank" rel="noopener">Video</a></span>'; }
 function mettiNelPiano(){
   const p = persona(), s = studioDi(p), o = oggiIso(), fine = fineAnno(s) > o ? fineAnno(s) : piuGiorni(o, 60);
   foglio("Metti nel piano · " + scelti.size, '<div class="scelte">' +
-    '<label class="scelta"><input type="radio" name="m" value="dist" checked><span><b>Settimana per settimana</b> fino al <input type="date" id="fino" value="' + fine + '"><small>ogni materia per conto suo, nell’ordine della lista, il venerdì</small></span></label>' +
+    '<label class="scelta"><input type="radio" name="m" value="dist" checked><span><b>Settimana per settimana</b> fino al <input type="date" id="fino" value="' + fine + '"><small>' + (UNI(s) ? 'ogni esame per conto suo, nell’ordine della lista, il venerdì: come fine metti la data dell’appello' : 'ogni materia per conto suo, nell’ordine della lista, il venerdì') + '</small></span></label>' +
     '<label class="scelta"><input type="radio" name="m" value="entro"><span><b>Tutti entro il</b> <input type="date" id="entro" value="' + piuGiorni(o, 7) + '"></span></label>' +
     '<label class="scelta"><input type="radio" name="m" value="senza"><span><b>Senza data</b><small>li sistemi dopo</small></span></label></div>',
     [{t:"Metti nel piano", fai:f => {
@@ -558,10 +775,10 @@ function apriArgomento(id){
   const p = persona(), s = studioDi(p), x = id ? s.argomenti.find(y => y.id === id) : null;
   const v = x || {materia:"", titolo:"", entro:"", note:"", fatto:false};
   const materie = [...new Set(s.argomenti.map(y => y.materia).concat(Object.keys(argomentiDelCatalogo(s.grado, s.classe, s.indirizzo))))].filter(Boolean).sort((a, b) => a.localeCompare(b, "it"));
-  foglio(x ? "Argomento" : "Nuovo argomento", '<label>Materia<input id="fMat" list="lMat" value="' + esc(v.materia) + '" autocomplete="off"></label><datalist id="lMat">' + materie.map(m => '<option value="' + esc(m) + '">').join("") + '</datalist>' +
-    '<label>Argomento<input id="fTit" value="' + esc(v.titolo) + '" placeholder="es. le frazioni, la verifica di storia"></label>' +
+  foglio(x ? "Argomento" : "Nuovo argomento", '<label>' + (UNI(s) ? 'Esame' : 'Materia') + '<input id="fMat" list="lMat" value="' + esc(v.materia) + '" autocomplete="off"></label><datalist id="lMat">' + materie.map(m => '<option value="' + esc(m) + '">').join("") + '</datalist>' +
+    '<label>Argomento<input id="fTit" value="' + esc(v.titolo) + '" placeholder="' + (UNI(s) ? 'es. le derivate, l’appello, il progetto' : 'es. le frazioni, la verifica di storia') + '"></label>' +
     '<label>Entro il<input id="fData" type="date" value="' + esc(v.entro || "") + '"></label>' +
-    '<label>Note<textarea id="fNote" rows="2" placeholder="pagine, esercizi, cosa ha detto l’insegnante">' + esc(v.note || "") + '</textarea></label>' +
+    '<label>Note<textarea id="fNote" rows="2" placeholder="' + (UNI(s) ? 'capitoli, esercizi, aula, cosa ha detto il professore' : 'pagine, esercizi, cosa ha detto l’insegnante') + '">' + esc(v.note || "") + '</textarea></label>' +
     '<label class="riga fattoRiga"><span class="spunta"><input id="fFatto" type="checkbox"' + (v.fatto ? ' checked' : '') + '><i></i></span> Fatto</label>' +
     (x ? '<p class="piccolo">Dove studiarlo: ' + collegamenti(x.titolo, x.materia, s) + '</p>' : ''),
     [...(x ? [{t:"Togli", chiaro:true, rosso:true, fai:() => { if(!confirm("Tolgo «" + x.titolo + "» dal piano?")) return false; const prima = istantanea();
@@ -578,16 +795,19 @@ function apriArgomento(id){
 function ioHtml(p, s){
   const pr = classeDaEta(p.natoIl), e = eta(p.natoIl);
   const sc = {grado:s.grado || (pr && pr.grado) || "primaria", classe:s.classe || (pr && pr.classe) || 1, indirizzo:s.indirizzo || INDIRIZZI_STUDIO[0]};
+  const uni = UNI(sc);
   let h = '<form class="carta modulo" onsubmit="event.preventDefault();salvaScuola(this)"><h3>La scuola di ' + esc(p.nome) + '</h3>' +
     '<label>Nome<input name="nome" value="' + esc(p.nome) + '" required></label>' +
     '<label>Nato il<input name="nato" type="date" value="' + esc(p.natoIl || "") + '" onchange="aiutoEta(this.form)"></label>' +
     '<p class="piccolo" id="aiutoEta">' + aiutoEtaTesto(e, pr) + '</p>' +
     '<label>Scuola<select name="grado" onchange="cambiaGrado(this.form)">' + GRADI.map(g => '<option value="' + g.k + '"' + (g.k === sc.grado ? ' selected' : '') + '>' + esc(g.et) + '</option>').join("") + '</select></label>' +
-    '<div class="due"><label>Classe<select name="classe">' + [1, 2, 3, 4, 5].map(n => '<option value="' + n + '"' + (n === +sc.classe ? ' selected' : '') + '>' + n + 'ª</option>').join("") + '</select></label>' +
-    '<label>Sezione<input name="sezione" value="' + esc(s.sezione || "") + '" placeholder="es. B"></label></div>' +
+    '<div class="due"><label><span id="tClasse">' + (uni ? 'Anno di corso' : 'Classe') + '</span><select name="classe">' + [1, 2, 3, 4, 5, 6].map(n => '<option value="' + n + '"' + (n === +sc.classe ? ' selected' : '') + '>' + n + '</option>').join("") + '</select></label>' +
+    '<label id="lSez"' + (uni ? ' hidden' : '') + '>Sezione<input name="sezione" value="' + esc(s.sezione || "") + '" placeholder="es. B"></label></div>' +
+    '<label id="lCorso"' + (uni ? '' : ' hidden') + '>Corso di laurea<input name="corso" list="lCorsi" value="' + esc(uni ? s.indirizzo || "" : "") + '" placeholder="scegli o scrivi il tuo" autocomplete="off"></label>' +
+    '<datalist id="lCorsi">' + CORSI_UNI_LISTA.map(x => '<option value="' + esc(x) + '">').join("") + '</datalist>' +
     '<label id="lInd"' + (sc.grado === "superiore" ? '' : ' hidden') + '>Indirizzo<select name="indirizzo">' + INDIRIZZI_STUDIO.map(x => '<option' + (x === sc.indirizzo ? ' selected' : '') + '>' + esc(x) + '</option>').join("") + '</select></label>' +
-    '<label>Anno scolastico<input name="anno" value="' + esc(s.anno || annoScolastico()) + '"></label>' +
-    '<label>Nome della scuola<input name="scuola" value="' + esc(s.scuola || "") + '"></label>' +
+    '<label><span id="tAnno">' + (uni ? 'Anno accademico' : 'Anno scolastico') + '</span><input name="anno" value="' + esc(s.anno || annoScolastico()) + '"></label>' +
+    '<label><span id="tScuola">' + (uni ? 'Università' : 'Nome della scuola') + '</span><input name="scuola" value="' + esc(s.scuola || "") + '"></label>' +
     '<label>A chi mandare il piano<input name="mail" type="email" multiple value="' + esc(s.mail || "") + '" placeholder="mail (facoltativa)"></label>' +
     '<button class="tasto" type="submit">Salva la scuola</button></form>';
   h += '<section class="carta"><h3>Manda il piano</h3><label class="soloCampo">Cosa<select id="cosaManda"><option value="due">Le prossime due settimane</option><option value="dafare">Tutto quello da fare</option><option value="tutto">Tutto il piano</option></select></label>' +
@@ -601,17 +821,22 @@ function ioHtml(p, s){
   h += '<p class="piccolo centro">Studio · ' + VERSIONE_APP + ' · funziona anche senza internet</p>';
   return h;
 }
-function aiutoEtaTesto(e, pr){ return e === null ? "Con la data di nascita l’app propone la classe." : e + " anni." + (pr ? ' Per l’età quest’anno dovrebbe fare la <b>' + esc(testoClasse(pr)) + '</b> <button class="link" type="button" onclick="usaClasse()">Usa questa</button>' : ""); }
+function aiutoEtaTesto(e, pr){ return e === null ? "Con la data di nascita l’app propone la classe." : e + " anni." + (pr ? ' Per l’età quest’anno dovrebbe ' + (UNI(pr) ? 'essere al <b>' + esc(pr.classe + 'º anno di università') : 'fare la <b>' + esc(testoClasse(pr))) + '</b> <button class="link" type="button" onclick="usaClasse()">Usa questa</button>' : ""); }
 function aiutoEta(f){ document.getElementById("aiutoEta").innerHTML = aiutoEtaTesto(eta(f.nato.value), classeDaEta(f.nato.value)); }
 function usaClasse(){ const f = document.querySelector("form.modulo"), pr = classeDaEta(f.nato.value); if(!pr) return; f.grado.value = pr.grado; f.classe.value = pr.classe; cambiaGrado(f); }
-function cambiaGrado(f){ document.getElementById("lInd").hidden = f.grado.value !== "superiore"; }
+function cambiaGrado(f){ const u = f.grado.value === "universita";
+  document.getElementById("lInd").hidden = f.grado.value !== "superiore"; document.getElementById("lCorso").hidden = !u; document.getElementById("lSez").hidden = u;
+  document.getElementById("tClasse").textContent = u ? "Anno di corso" : "Classe"; document.getElementById("tAnno").textContent = u ? "Anno accademico" : "Anno scolastico";
+  document.getElementById("tScuola").textContent = u ? "Università" : "Nome della scuola"; }
 function salvaScuola(f){
   const g = GRADI.find(x => x.k === f.grado.value), cl = +f.classe.value;
-  if(cl > g.classi) return avviso("La " + g.et.toLowerCase() + " ha " + g.classi + " classi");
+  if(cl > g.classi) return avviso(g.k === "universita" ? "Al massimo 6 anni" : "La " + g.et.toLowerCase() + " ha " + g.classi + " classi");
+  if(g.k === "universita" && !f.corso.value.trim()) return avviso("Scrivi il corso di laurea");
   const p = persona(), s = studioDi(p), prima = istantanea();
   p.nome = f.nome.value.trim() || p.nome; p.natoIl = f.nato.value || "";
   s.grado = g.k; s.classe = cl; s.sezione = f.sezione.value.trim(); s.anno = f.anno.value.trim() || annoScolastico(); s.scuola = f.scuola.value.trim(); s.mail = f.mail.value.trim();
-  if(g.k === "superiore") s.indirizzo = f.indirizzo.value; else delete s.indirizzo;
+  if(g.k === "superiore") s.indirizzo = f.indirizzo.value; else if(g.k === "universita") s.indirizzo = f.corso.value.trim(); else delete s.indirizzo;
+  if(g.k === "universita") delete s.sezione;
   s.modScuola = Date.now(); trovaScuola = null; scelti = new Set();
   salva(); parte = s.argomenti.length ? "oggi" : "trova"; render(); avviso("Scuola salvata: " + testoClasse(s), prima);
 }
